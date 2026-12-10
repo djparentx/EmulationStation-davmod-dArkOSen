@@ -64,6 +64,7 @@ private:
 	void createInputTextRow(GuiSettings *gui, std::string title, const char *settingsID, bool password);
 	void openDisplaySettings();
 	void openNightFilterSettings(std::shared_ptr<SliderComponent> displayTone);
+	void openVideoSettings();
 	void openDateTimeSettings();
 	void openManualDateTimeSettings(std::function<void()> onApplied = nullptr);
 

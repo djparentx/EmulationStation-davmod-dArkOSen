@@ -451,6 +451,8 @@ void GuiMenu::openDisplaySettings()
 	s->addEntry(_("NIGHT FILTER"), true, [this, toneComponent] {
 		openNightFilterSettings(toneComponent);
 	}, "");
+
+	s->addEntry(_("VIDEO SETTINGS"), true, [this] { openVideoSettings(); }, "");
 	
 		auto brightnessPopup = std::make_shared<SwitchComponent>(mWindow);
 		brightnessPopup->setState(Settings::getInstance()->getBool("BrightnessPopup"));
@@ -523,6 +525,67 @@ void GuiMenu::openNightFilterSettings(std::shared_ptr<SliderComponent> displayTo
 		api->setNightFilter(enableSwitch->getState(), startList->getSelected(), endList->getSelected(), (int)Math::round(toneSlider->getValue()));
 		api->endNightPreview();
 		displayTone->setValue((float)api->getEffectiveTone());
+	});
+
+	mWindow->pushGui(s);
+}
+
+void GuiMenu::openVideoSettings()
+{
+	auto api = ApiSystem::getInstance();
+	auto s = new GuiSettings(mWindow, _("VIDEO SETTINGS"));
+	ApiSystem::VideoSettings v = api->getVideoSettings();
+
+	// --- ENABLE VIDEO SETTINGS ---
+	auto enableSwitch = std::make_shared<SwitchComponent>(mWindow);
+	enableSwitch->setState(v.enabled);
+	s->addWithLabel(_("ENABLE VIDEO SETTINGS"), enableSwitch);
+
+	// --- BRIGHTNESS / GAMMA / TEMPERATURE (live preview while in this menu) ---
+	auto brightnessSlider = std::make_shared<SliderComponent>(mWindow, 1.0f, 100.f, 1.0f, "%");
+	brightnessSlider->setValue((float)v.brightness);
+	s->addWithLabel(_("BRIGHTNESS"), brightnessSlider);
+
+	auto gammaSlider = std::make_shared<SliderComponent>(mWindow, 0.4f, 1.8f, 0.1f, "", 1);
+	gammaSlider->setRepeat(false);
+	gammaSlider->setValue(v.gamma);
+	s->addWithLabel(_("GAMMA"), gammaSlider);
+
+	auto toneSlider = std::make_shared<SliderComponent>(mWindow, 2700.f, 6500.f, 100.f, "K");
+	toneSlider->setReversed(true);
+	toneSlider->setRepeat(false);
+	toneSlider->setValue((float)v.tone);
+	s->addWithLabel(_("TEMPERATURE"), toneSlider);
+
+	// any slider change previews all three values (raw pointers: sliders outlive their callbacks)
+	SliderComponent* b = brightnessSlider.get();
+	SliderComponent* g = gammaSlider.get();
+	SliderComponent* t = toneSlider.get();
+	auto preview = [b, g, t](const float&)
+	{
+		ApiSystem::getInstance()->previewVideoSettings(
+			(int)Math::round(b->getValue()), g->getValue(), (int)Math::round(t->getValue()));
+	};
+	brightnessSlider->setOnValueChanged(preview);
+	gammaSlider->setOnValueChanged(preview);
+	toneSlider->setOnValueChanged(preview);
+
+	api->previewVideoSettings(v.brightness, v.gamma, v.tone);
+
+	// Restores the system values even if the menu is closed without save() (close-all button)
+	std::shared_ptr<void> previewGuard(nullptr, [](void*) { ApiSystem::getInstance()->endVideoPreview(); });
+
+	s->addSaveFunc([enableSwitch, brightnessSlider, gammaSlider, toneSlider, previewGuard]
+	{
+		ApiSystem::VideoSettings nv;
+		nv.enabled    = enableSwitch->getState();
+		nv.brightness = (int)Math::round(brightnessSlider->getValue());
+		nv.gamma      = gammaSlider->getValue();
+		nv.tone       = (int)Math::round(toneSlider->getValue());
+
+		auto api = ApiSystem::getInstance();
+		api->setVideoSettings(nv);
+		api->endVideoPreview();
 	});
 
 	mWindow->pushGui(s);

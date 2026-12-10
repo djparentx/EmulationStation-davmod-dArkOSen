@@ -56,6 +56,12 @@ public:
 	void	setNightFilter(bool enabled, int start, int end, int tone);
 	void	previewNightTone(int tone);
 	void	endNightPreview();
+	struct VideoSettings { bool enabled; int brightness; float gamma; int tone; };
+	VideoSettings getVideoSettings();
+	void	setVideoSettings(const VideoSettings& v);
+	void	previewVideoSettings(int brightness, float gamma, int tone);
+	void	endVideoPreview();
+	void	recoverVideoSettings();
     BatteryInformation getBatteryInformation(bool summary = true);
 
 protected:

@@ -731,6 +731,118 @@ void ApiSystem::endNightPreview()
 	applyDisplayLut(c.gamma, effectiveTone(c));
 }
 
+// ---- VIDEO SETTINGS: applied by ES game-start/game-end scripts for Kodi and movies ----
+#define VIDEO_CONF    "/home/ark/.config/.videosettings"
+#define VIDEO_PREV    "/home/ark/.config/.videosettings.prev"
+#define BACKLIGHT_RAW "/sys/class/backlight/backlight/brightness"
+
+// writes the snapshot brightness (raw sysfs value) back and removes the snapshot
+static void restoreVideoPrev()
+{
+#if !WIN32
+	std::ifstream prev(VIDEO_PREV);
+	std::string line;
+	int raw = -1;
+	while (std::getline(prev, line))
+		if (line.compare(0, 11, "BRIGHTNESS=") == 0)
+			raw = atoi(line.c_str() + 11);
+	prev.close();
+
+	if (raw > 0)
+	{
+		std::ofstream bl(BACKLIGHT_RAW);
+		bl << raw << "\n";
+	}
+	unlink(VIDEO_PREV);
+#endif
+}
+
+ApiSystem::VideoSettings ApiSystem::getVideoSettings()
+{
+	// defaults = current system values, used until the menu is first saved
+	GammaConf g = readGammaConf();
+	VideoSettings v;
+	v.enabled    = false;
+	v.brightness = getBrightnessLevel();
+	v.gamma      = g.gamma;
+	v.tone       = g.tone;
+#if !WIN32
+	std::ifstream conf(VIDEO_CONF);
+	std::string line;
+	while (std::getline(conf, line))
+	{
+		size_t eq = line.find('=');
+		if (eq == std::string::npos)
+			continue;
+
+		std::string key = line.substr(0, eq);
+		std::string val = line.substr(eq + 1);
+		int iv = atoi(val.c_str());
+		float fv = (float)atof(val.c_str());
+
+		if (key == "ENABLED")         v.enabled = (iv == 1);
+		else if (key == "BRIGHTNESS") { if (iv >= 1 && iv <= 100) v.brightness = iv; }
+		else if (key == "GAMMA")      { if (fv >= 0.4f && fv <= 1.8f) v.gamma = fv; }
+		else if (key == "TONE")       { if (validTone(iv)) v.tone = iv; }
+	}
+#endif
+	return v;
+}
+
+void ApiSystem::setVideoSettings(const VideoSettings& v)
+{
+#if !WIN32
+	std::ofstream conf(VIDEO_CONF, std::ios::trunc);
+	conf << "ENABLED=" << (v.enabled ? 1 : 0) << "\n"
+	     << "BRIGHTNESS=" << v.brightness << "\n"
+	     << "GAMMA=" << std::fixed << std::setprecision(1) << v.gamma << "\n"
+	     << "TONE=" << v.tone << "\n";
+#endif
+}
+
+void ApiSystem::previewVideoSettings(int brightness, float gamma, int tone)
+{
+#if !WIN32
+	if (access(VIDEO_PREV, F_OK) != 0)
+	{
+		// first call: snapshot live brightness (boot recovery uses the same file)
+		std::string raw;
+		std::ifstream in(BACKLIGHT_RAW);
+		std::getline(in, raw);
+		in.close();
+
+		std::ofstream prev(VIDEO_PREV, std::ios::trunc);
+		prev << "BRIGHTNESS=" << atoi(raw.c_str()) << "\n";
+	}
+	std::ofstream flag(NIGHT_PREVIEW); // tells night_filter.sh to stand down
+	flag.close();
+#endif
+	setBrighness(brightness);
+	applyDisplayLut(gamma, tone);
+}
+
+void ApiSystem::endVideoPreview()
+{
+#if !WIN32
+	if (access(VIDEO_PREV, F_OK) != 0)
+		return; // no preview running
+	restoreVideoPrev();
+	unlink(NIGHT_PREVIEW);
+#endif
+	GammaConf c = readGammaConf();
+	applyDisplayLut(c.gamma, effectiveTone(c));
+}
+
+void ApiSystem::recoverVideoSettings()
+{
+#if !WIN32
+	if (access(VIDEO_PREV, F_OK) != 0)
+		return;
+	LOG(LogInfo) << "ApiSystem::recoverVideoSettings: restoring pre-video brightness";
+	restoreVideoPrev();
+#endif
+}
+
 BatteryInformation ApiSystem::getBatteryInformation(bool summary)
 {
 	LOG(LogDebug) << "ApiSystem::getBatteryInformation()";

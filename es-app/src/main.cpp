@@ -486,6 +486,9 @@ int main(int argc, char* argv[])
 	Log::init();	
 	LOG(LogInfo) << "EmulationStation - v" << PROGRAM_VERSION_STRING << ", built " << PROGRAM_BUILT_STRING;
 
+	// rebooted during Kodi/movie playback or VIDEO SETTINGS preview: put brightness back
+	ApiSystem::getInstance()->recoverVideoSettings();
+
 	//always close the log on exit
 	atexit(&onExit);
 
