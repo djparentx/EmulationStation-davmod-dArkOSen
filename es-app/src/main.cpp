@@ -359,7 +359,6 @@ bool loadSystemConfigFile(Window* window, const char** errorString)
 	*errorString = NULL;
 	
 	ImageIO::loadImageCache();
-	fprintf(stderr, "davos: image cache loaded\n");
 
 	if (!SystemData::loadConfig(window))
 	{
@@ -489,7 +488,6 @@ int main(int argc, char* argv[])
 
 	// rebooted during Kodi/movie playback or VIDEO SETTINGS preview: put brightness back
 	ApiSystem::getInstance()->recoverVideoSettings();
-	fprintf(stderr, "davos: video settings recovered\n");
 
 	//always close the log on exit
 	atexit(&onExit);
@@ -498,11 +496,8 @@ int main(int argc, char* argv[])
 	SystemScreenSaver screensaver(&window);
 	PowerSaver::init();
 	ViewController::init(&window);
-	fprintf(stderr, "davos: view controller done\n");
 	CollectionSystemManager::init(&window);
-	fprintf(stderr, "davos: collection manager done\n");
 	MameNames::init();
-	fprintf(stderr, "davos: MAME names done\n");
 	window.pushGui(ViewController::get());
 
 	TextureData::OPTIMIZEVRAM = Settings::getInstance()->getBool("OptimizeVRAM");
@@ -522,7 +517,6 @@ int main(int argc, char* argv[])
 		if (splashScreen)
 			window.renderLoadingScreen(_("Loading..."));
 	}
-	fprintf(stderr, "davos: window and splash done\n");
 
 	const char* errorMsg = NULL;
 	if(!loadSystemConfigFile(&window, &errorMsg))
@@ -547,7 +541,6 @@ int main(int argc, char* argv[])
 				SDL_PushEvent(quit);
 			}));
 	}
-	fprintf(stderr, "davos: systems loaded\n");
 
 	//run the command line scraper then quit
 	if (scrape_cmdline)
@@ -585,7 +578,6 @@ int main(int argc, char* argv[])
 	SDL_JoystickEventState(SDL_ENABLE);
 
 	window.endRenderLoadingScreen();
-	fprintf(stderr, "davos: menu started\n");
 
 	if (Settings::getInstance()->getBool("EnableVibration"))
 		InputManager::getInstance()->rumble(5, 1000);
