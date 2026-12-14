@@ -19,8 +19,6 @@
 #include "Window.h"
 #include "views/ViewController.h"
 #include <algorithm>
-#include <SDL_timer.h>
-#include <cstdio>
 
 using namespace Utils;
 
@@ -38,9 +36,6 @@ SystemData::SystemData(const SystemMetadata& metadata, SystemEnvironmentData* en
 	mViewModeChanged = false;
 	mFilterIndex = nullptr;// new FileFilterIndex();
 
-	Uint32 davosScan = 0, davosList = 0;
-	size_t davosEntries = 0;
-
 	// if it's an actual system, initialize it, if not, just create the data structure
 	if(!CollectionSystem && !mIsGroupSystem)
 	{
@@ -51,21 +46,13 @@ SystemData::SystemData(const SystemMetadata& metadata, SystemEnvironmentData* en
 		
 		if (!Settings::getInstance()->getBool("ParseGamelistOnly"))
 		{			
-			Uint32 davosStart = SDL_GetTicks();
 			populateFolder(mRootFolder, fileMap);
-			davosScan = SDL_GetTicks() - davosStart;
 			if (mRootFolder->getChildren().size() == 0)
 				return;
 		}
 
 		if (!Settings::getInstance()->getBool("IgnoreGamelist") && getName() != "imageviewer")
-		{
-			Uint32 davosStart = SDL_GetTicks();
 			parseGamelist(this, fileMap);
-			davosList = SDL_GetTicks() - davosStart;
-		}
-
-		davosEntries = fileMap.size();
 	}
 	else
 	{
@@ -78,14 +65,7 @@ SystemData::SystemData(const SystemMetadata& metadata, SystemEnvironmentData* en
 	setSystemViewMode(defaultView, gridSizeOverride, false);
 
 	setIsGameSystemStatus();
-
-	Uint32 davosStart = SDL_GetTicks();
 	loadTheme();
-	Uint32 davosTheme = SDL_GetTicks() - davosStart;
-
-	if (davosScan + davosList + davosTheme >= 20)
-		fprintf(stderr, "davos: system %-16s scan %5u ms  gamelist %5u ms  theme %5u ms  entries %u\n",
-			getName().c_str(), davosScan, davosList, davosTheme, (unsigned int)davosEntries);
 }
 
 bool SystemData::setSystemViewMode(std::string newViewMode, Vector2f gridSizeOverride, bool setChanged)
@@ -521,7 +501,6 @@ bool SystemData::loadConfig(Window* window)
 		systemCount++;
 	}
 
-	fprintf(stderr, "davos: es_systems.cfg parsed\n");
 	Utils::FileSystem::FileSystemCacheActivator fsc;
 
 	int currentSystem = 0;
@@ -596,15 +575,12 @@ bool SystemData::loadConfig(Window* window)
 		
 		delete[] systems;
 		delete pThreadPool;
-		fprintf(stderr, "davos: all systems scanned\n");
 
 		if (window != NULL)
 			window->renderLoadingScreen(_("Favorites"), systemCount == 0 ? 0 : currentSystem / systemCount);
 
 		createGroupedSystems();
-		fprintf(stderr, "davos: systems grouped\n");
 		CollectionSystemManager::get()->updateSystemsList();
-		fprintf(stderr, "davos: collections updated\n");
 	}
 	else
 	{
@@ -619,7 +595,6 @@ bool SystemData::loadConfig(Window* window)
 	{
 		auto theme = SystemData::sSystemVector.at(0)->getTheme();
 		ViewController::get()->onThemeChanged(theme);		
-		fprintf(stderr, "davos: system theme applied\n");		
 	}
 
 	return true;
