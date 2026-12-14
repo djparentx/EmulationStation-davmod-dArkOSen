@@ -182,7 +182,8 @@ public:
 	inline bool hasPlatformId(PlatformIds::PlatformId id) { if (!mEnvData) return false; return std::find(mEnvData->mPlatformIds.cbegin(), mEnvData->mPlatformIds.cend(), id) != mEnvData->mPlatformIds.cend(); }
 	inline const SystemMetadata& getSystemMetadata() const { return mMetadata; }
 
-	inline const std::shared_ptr<ThemeData>& getTheme() const { return mTheme; }
+	// loads on first use: collections are created without a theme
+	const std::shared_ptr<ThemeData>& getTheme() const;
 
 	std::string getSystemViewMode() const { if (mViewMode == "automatic") return ""; else return mViewMode; };
 	bool setSystemViewMode(std::string newViewMode, Vector2f gridSizeOverride = Vector2f(0,0), bool setChanged = true);

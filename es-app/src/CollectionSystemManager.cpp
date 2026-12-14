@@ -18,6 +18,8 @@
 #include "FileSorts.h"
 #include "utils/ThreadPool.h"
 #include "utils/AsyncUtil.h"
+#include <SDL_timer.h>
+#include <cstdio>
 
 std::string myCollectionsName = "collections";
 
@@ -319,6 +321,28 @@ void CollectionSystemManager::updateSystemsList()
 			ViewController::get()->getGameListView((*sysIt));
 		}
 	}*/
+
+	// load themes for the shown collections in parallel
+	if (Utils::Async::isCanRunAsync())
+	{
+		Uint32 davosStart = SDL_GetTicks();
+		int davosCount = 0;
+
+		Utils::ThreadPool pool;
+
+		for (auto system : SystemData::sSystemVector)
+		{
+			if (system->isCollection())
+			{
+				pool.queueWorkItem([system] { system->getTheme(); });
+				davosCount++;
+			}
+		}
+
+		pool.wait();
+
+		fprintf(stderr, "davos: %d collection themes loaded in %u ms\n", davosCount, SDL_GetTicks() - davosStart);
+	}
 
 	// if we were editing a custom collection, and it's no longer enabled, exit edit mode
 	if(mIsEditingCustom && !mEditingCollectionSystemData->isEnabled)
