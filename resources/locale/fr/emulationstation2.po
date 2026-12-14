@@ -2277,3 +2277,11 @@ msgstr "BROUILLARD"
 #:
 msgid "VOLUME"
 msgstr "VOLUME"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "PARAMÈTRES VIDÉO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ACTIVER LES PARAMÈTRES VIDÉO"

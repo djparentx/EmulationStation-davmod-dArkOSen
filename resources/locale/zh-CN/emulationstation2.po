@@ -4317,3 +4317,11 @@ msgstr "闪烁"
 #:
 msgid "FOG"
 msgstr "雾"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "视频设置"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "启用视频设置"

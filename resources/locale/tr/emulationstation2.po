@@ -5152,3 +5152,11 @@ msgstr "TİTREME"
 
 msgid "FOG"
 msgstr "SİS"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "VİDEO AYARLARI"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "VİDEO AYARLARINI ETKİNLEŞTİR"

@@ -4534,3 +4534,11 @@ msgstr "МЕРЕХТІННЯ"
 #:
 msgid "FOG"
 msgstr "ТУМАН"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "НАЛАШТУВАННЯ ВІДЕО"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "УВІМКНУТИ НАЛАШТУВАННЯ ВІДЕО"

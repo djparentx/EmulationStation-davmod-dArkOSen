@@ -2421,3 +2421,11 @@ msgstr "안개"
 #:
 msgid "VOLUME"
 msgstr "음량"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "비디오 설정"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "비디오 설정 사용"

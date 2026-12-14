@@ -2306,3 +2306,11 @@ msgstr "NEVOEIRO"
 #:
 msgid "VOLUME"
 msgstr "VOLUME"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "DEFINIÇÕES DE VÍDEO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ATIVAR DEFINIÇÕES DE VÍDEO"

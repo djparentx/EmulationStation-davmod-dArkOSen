@@ -4321,3 +4321,11 @@ msgstr "閃爍"
 #:
 msgid "FOG"
 msgstr "霧"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "影片設定"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "啟用影片設定"

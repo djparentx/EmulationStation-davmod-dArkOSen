@@ -2631,3 +2631,11 @@ msgstr "SƯƠNG MÙ"
 #:
 msgid "VOLUME"
 msgstr "ÂM LƯỢNG"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "CÀI ĐẶT VIDEO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "BẬT CÀI ĐẶT VIDEO"

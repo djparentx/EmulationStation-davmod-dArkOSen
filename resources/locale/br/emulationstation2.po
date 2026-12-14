@@ -3240,3 +3240,11 @@ msgstr "NEBLINA"
 #:
 msgid "VOLUME"
 msgstr "VOLUME"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "CONFIGURAÇÕES DE VÍDEO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ATIVAR CONFIGURAÇÕES DE VÍDEO"

@@ -3518,3 +3518,11 @@ msgstr "NEBBIA"
 #:
 msgid "VOLUME"
 msgstr "VOLUME"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "IMPOSTAZIONI VIDEO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ABILITA IMPOSTAZIONI VIDEO"

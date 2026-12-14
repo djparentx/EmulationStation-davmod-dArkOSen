@@ -4074,3 +4074,11 @@ msgstr "DIMMA"
 #:
 msgid "VOLUME"
 msgstr "VOLYM"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "VIDEOINSTÄLLNINGAR"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "AKTIVERA VIDEOINSTÄLLNINGAR"

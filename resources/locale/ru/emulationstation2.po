@@ -4323,3 +4323,11 @@ msgstr "МЕРЦАНИЕ"
 #:
 msgid "FOG"
 msgstr "ТУМАН"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "НАСТРОЙКИ ВИДЕО"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ВКЛЮЧИТЬ НАСТРОЙКИ ВИДЕО"

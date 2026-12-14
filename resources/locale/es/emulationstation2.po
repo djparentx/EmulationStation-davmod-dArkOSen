@@ -3422,3 +3422,11 @@ msgstr "NIEBLA"
 #:
 msgid "VOLUME"
 msgstr "VOLUMEN"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "AJUSTES DE VÍDEO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ACTIVAR AJUSTES DE VÍDEO"

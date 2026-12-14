@@ -3611,3 +3611,11 @@ msgstr "MGŁA"
 #:
 msgid "VOLUME"
 msgstr "GŁOŚNOŚĆ"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "USTAWIENIA WIDEO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "WŁĄCZ USTAWIENIA WIDEO"

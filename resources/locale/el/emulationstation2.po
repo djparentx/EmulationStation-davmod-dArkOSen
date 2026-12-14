@@ -3105,3 +3105,11 @@ msgstr "ΟΜΙΧΛΗ"
 #:
 msgid "VOLUME"
 msgstr "ΕΝΤΑΣΗ"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "ΡΥΘΜΙΣΕΙΣ ΒΙΝΤΕΟ"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ΕΝΕΡΓΟΠΟΙΗΣΗ ΡΥΘΜΙΣΕΩΝ ΒΙΝΤΕΟ"
