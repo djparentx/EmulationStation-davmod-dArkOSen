@@ -11,7 +11,13 @@
 #include <Windows.h>
 #endif
 
+#include <SDL_timer.h>
+#include <cstdio>
+
 FT_Library Font::sLibrary = NULL;
+
+static Uint64 sDavosRaster = 0;
+static Uint64 sDavosUpload = 0;
 
 int Font::getSize() const { return mSize; }
 
@@ -98,9 +104,17 @@ Font::Font(int size, const std::string& path) : mSize(size), mPath(path)
 	for (unsigned int i = 0; i < 255; i++)
 		mGlyphCacheArray[i] = NULL;
 
-	// always initialize ASCII characters
-	for (unsigned int i = 32; i < 128; i++)
+	// preload ASCII; not 127 (DEL), which no glyph covers and which loads every fallback font
+	sDavosRaster = sDavosUpload = 0;
+	Uint64 davosStart = SDL_GetPerformanceCounter();
+
+	for (unsigned int i = 32; i < 127; i++)
 		getGlyph(i);
+
+	double davosMs = 1000.0 / SDL_GetPerformanceFrequency();
+	fprintf(stderr, "davos: font %s size %d total %.1f raster %.1f upload %.1f ms\n",
+		mPath.c_str(), mSize, (SDL_GetPerformanceCounter() - davosStart) * davosMs,
+		sDavosRaster * davosMs, sDavosUpload * davosMs);
 
 	// getGlyph(61446);
 	
@@ -367,7 +381,11 @@ Font::Glyph* Font::getGlyph(unsigned int id)
 
 	FT_GlyphSlot g = face->glyph;
 
-	if (FT_Load_Char(face, id, FT_LOAD_RENDER))
+	Uint64 davosRasterStart = SDL_GetPerformanceCounter();
+	int davosErr = FT_Load_Char(face, id, FT_LOAD_RENDER);
+	sDavosRaster += SDL_GetPerformanceCounter() - davosRasterStart;
+
+	if (davosErr)
 	{
 		LOG(LogError) << "Could not find glyph for character " << id << " for font " << mPath << ", size " << mSize << "!";
 		return NULL;
@@ -396,7 +414,9 @@ Font::Glyph* Font::getGlyph(unsigned int id)
 	pGlyph->bearing = Vector2f((float)g->metrics.horiBearingX / 64.0f, (float)g->metrics.horiBearingY / 64.0f);
 
 	// upload glyph bitmap to texture
+	Uint64 davosUploadStart = SDL_GetPerformanceCounter();
 	Renderer::updateTexture(tex->textureId, Renderer::Texture::ALPHA, cursor.x(), cursor.y(), glyphSize.x(), glyphSize.y(), g->bitmap.buffer);
+	sDavosUpload += SDL_GetPerformanceCounter() - davosUploadStart;
 
 	// update max glyph height
 	if (id != 61446 && glyphSize.y() > mMaxGlyphHeight)

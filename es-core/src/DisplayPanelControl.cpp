@@ -97,10 +97,6 @@ int DisplayPanelControl::getMaxBrightness() const
 
 int DisplayPanelControl::getBrightnessLevel()
 {
-	if (mExistBrightnessctl)
-		return std::atoi( getShOutput(std::string(BRIGHTNESSCTL_PATH).append(" -m | awk -F',|%' '{print $4}'")).c_str() );
-
-
 	int value,
 			fd,
 			max = 255;
