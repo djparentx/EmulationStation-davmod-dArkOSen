@@ -21,19 +21,10 @@
 #include <algorithm>
 #include <SDL_timer.h>
 #include <cstdio>
-#include <ctime>
 
 using namespace Utils;
 
 std::vector<SystemData*> SystemData::sSystemVector;
-
-// CPU time of this thread: far below elapsed time means it was waiting, not working
-static Uint32 davosCpuTicks()
-{
-	struct timespec ts;
-	clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
-	return (Uint32)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
-}
 
 SystemData::SystemData(const SystemMetadata& metadata, SystemEnvironmentData* envData, bool CollectionSystem, bool groupedSystem) :
 	mMetadata(metadata), mEnvData(envData), mIsCollectionSystem(CollectionSystem), mIsGameSystem(true)
@@ -47,7 +38,7 @@ SystemData::SystemData(const SystemMetadata& metadata, SystemEnvironmentData* en
 	mViewModeChanged = false;
 	mFilterIndex = nullptr;// new FileFilterIndex();
 
-	Uint32 davosScan = 0, davosList = 0, davosScanCpu = 0, davosListCpu = 0;
+	Uint32 davosScan = 0, davosList = 0;
 	size_t davosEntries = 0;
 
 	// if it's an actual system, initialize it, if not, just create the data structure
@@ -61,10 +52,8 @@ SystemData::SystemData(const SystemMetadata& metadata, SystemEnvironmentData* en
 		if (!Settings::getInstance()->getBool("ParseGamelistOnly"))
 		{			
 			Uint32 davosStart = SDL_GetTicks();
-			Uint32 davosCpuStart = davosCpuTicks();
 			populateFolder(mRootFolder, fileMap);
 			davosScan = SDL_GetTicks() - davosStart;
-			davosScanCpu = davosCpuTicks() - davosCpuStart;
 			if (mRootFolder->getChildren().size() == 0)
 				return;
 		}
@@ -72,10 +61,8 @@ SystemData::SystemData(const SystemMetadata& metadata, SystemEnvironmentData* en
 		if (!Settings::getInstance()->getBool("IgnoreGamelist") && getName() != "imageviewer")
 		{
 			Uint32 davosStart = SDL_GetTicks();
-			Uint32 davosCpuStart = davosCpuTicks();
 			parseGamelist(this, fileMap);
 			davosList = SDL_GetTicks() - davosStart;
-			davosListCpu = davosCpuTicks() - davosCpuStart;
 		}
 
 		davosEntries = fileMap.size();
@@ -92,15 +79,13 @@ SystemData::SystemData(const SystemMetadata& metadata, SystemEnvironmentData* en
 
 	setIsGameSystemStatus();
 
-	// collection themes are loaded later, only for the ones that are shown
 	Uint32 davosStart = SDL_GetTicks();
-	if (!CollectionSystem)
-		loadTheme();
+	loadTheme();
 	Uint32 davosTheme = SDL_GetTicks() - davosStart;
 
 	if (davosScan + davosList + davosTheme >= 20)
-		fprintf(stderr, "davos: system %-16s scan %5u ms (cpu %5u)  gamelist %5u ms (cpu %5u)  theme %5u ms  entries %u\n",
-			getName().c_str(), davosScan, davosScanCpu, davosList, davosListCpu, davosTheme, (unsigned int)davosEntries);
+		fprintf(stderr, "davos: system %-16s scan %5u ms  gamelist %5u ms  theme %5u ms  entries %u\n",
+			getName().c_str(), davosScan, davosList, davosTheme, (unsigned int)davosEntries);
 }
 
 bool SystemData::setSystemViewMode(std::string newViewMode, Vector2f gridSizeOverride, bool setChanged)
@@ -906,14 +891,6 @@ void SystemData::updateDisplayedGameCount()
 	mGameCount =-1;
 }
 
-const std::shared_ptr<ThemeData>& SystemData::getTheme() const
-{
-	if (mTheme == nullptr)
-		const_cast<SystemData*>(this)->loadTheme();
-
-	return mTheme;
-}
-
 void SystemData::loadTheme()
 {
 	//StopWatch watch("SystemData::loadTheme " + getName());
@@ -1086,9 +1063,9 @@ BindableProperty SystemData::getProperty(const std::string& name)
 
 	if (name == "image" || name == "logo")
 	{
-		if (getTheme() != nullptr)
+		if (mTheme != nullptr)
 		{
-			const ThemeData::ThemeElement* logoElem = getTheme()->getElement("system", "logo", "image");
+			const ThemeData::ThemeElement* logoElem = mTheme->getElement("system", "logo", "image");
 			if (logoElem && logoElem->has("path"))
 				return BindableProperty(logoElem->get<std::string>("path"), BindablePropertyType::Path);
 		}
