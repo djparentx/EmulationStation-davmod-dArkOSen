@@ -11,7 +11,26 @@
 #include <Windows.h>
 #endif
 
+#include <algorithm>
+#include <cstring>
+#include <vector>
+
 FT_Library Font::sLibrary = NULL;
+
+static bool sStaging = false;
+static unsigned int sStageTex = 0;
+static int sStageWidth = 0;
+static int sStageRows = 0;
+static std::vector<unsigned char> sStage;
+
+static void flushStage()
+{
+	if (sStageTex != 0 && sStageRows > 0)
+		Renderer::updateTexture(sStageTex, Renderer::Texture::ALPHA, 0, 0, sStageWidth, sStageRows, sStage.data());
+
+	sStageTex = 0;
+	sStageRows = 0;
+}
 
 int Font::getSize() const { return mSize; }
 
@@ -98,9 +117,15 @@ Font::Font(int size, const std::string& path) : mSize(size), mPath(path)
 	for (unsigned int i = 0; i < 255; i++)
 		mGlyphCacheArray[i] = NULL;
 
-	// always initialize ASCII characters
-	for (unsigned int i = 32; i < 128; i++)
+	// preload ASCII into one buffer, upload once; not 127 (DEL), which loads every fallback font
+	sStaging = true;
+
+	for (unsigned int i = 32; i < 127; i++)
 		getGlyph(i);
+
+	flushStage();
+	sStaging = false;
+	std::vector<unsigned char>().swap(sStage);
 
 	// getGlyph(61446);
 	
@@ -396,7 +421,23 @@ Font::Glyph* Font::getGlyph(unsigned int id)
 	pGlyph->bearing = Vector2f((float)g->metrics.horiBearingX / 64.0f, (float)g->metrics.horiBearingY / 64.0f);
 
 	// upload glyph bitmap to texture
-	Renderer::updateTexture(tex->textureId, Renderer::Texture::ALPHA, cursor.x(), cursor.y(), glyphSize.x(), glyphSize.y(), g->bitmap.buffer);
+	if (sStaging)
+	{
+		if (sStageTex != tex->textureId)
+		{
+			flushStage();
+			sStageTex = tex->textureId;
+			sStageWidth = tex->textureSize.x();
+			sStage.assign(tex->textureSize.x() * tex->textureSize.y(), 0);
+		}
+
+		for (int row = 0; row < glyphSize.y(); row++)
+			memcpy(&sStage[(cursor.y() + row) * sStageWidth + cursor.x()], g->bitmap.buffer + row * g->bitmap.pitch, glyphSize.x());
+
+		sStageRows = std::max(sStageRows, cursor.y() + glyphSize.y());
+	}
+	else
+		Renderer::updateTexture(tex->textureId, Renderer::Texture::ALPHA, cursor.x(), cursor.y(), glyphSize.x(), glyphSize.y(), g->bitmap.buffer);
 
 	// update max glyph height
 	if (id != 61446 && glyphSize.y() > mMaxGlyphHeight)
