@@ -24,7 +24,6 @@
 #if defined(__GLIBC__)
 #include <malloc.h>
 #endif
-#include <cstdio>
 
 Window::Window() : mNormalizeNextUpdate(false), mFrameTimeElapsed(0), mFrameCountElapsed(0), mAverageDeltaTime(10),
   mAllowSleep(true), mSleeping(false), mTimeSinceLastInput(0), mScreenSaver(NULL), mRenderScreenSaver(false), mInfoPopup(NULL), mClockElapsed(0),
@@ -100,9 +99,7 @@ bool Window::init(bool initRenderer)
 			return false;
 		}
 
-		fprintf(stderr, "davos: renderer init done\n");
 		InputManager::getInstance()->init();
-		fprintf(stderr, "davos: input init done\n");
 	}
 	else
 		Renderer::activateWindow();

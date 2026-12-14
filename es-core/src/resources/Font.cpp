@@ -11,13 +11,26 @@
 #include <Windows.h>
 #endif
 
-#include <SDL_timer.h>
-#include <cstdio>
+#include <algorithm>
+#include <cstring>
+#include <vector>
 
 FT_Library Font::sLibrary = NULL;
 
-static Uint64 sDavosRaster = 0;
-static Uint64 sDavosUpload = 0;
+static bool sStaging = false;
+static unsigned int sStageTex = 0;
+static int sStageWidth = 0;
+static int sStageRows = 0;
+static std::vector<unsigned char> sStage;
+
+static void flushStage()
+{
+	if (sStageTex != 0 && sStageRows > 0)
+		Renderer::updateTexture(sStageTex, Renderer::Texture::ALPHA, 0, 0, sStageWidth, sStageRows, sStage.data());
+
+	sStageTex = 0;
+	sStageRows = 0;
+}
 
 int Font::getSize() const { return mSize; }
 
@@ -104,17 +117,15 @@ Font::Font(int size, const std::string& path) : mSize(size), mPath(path)
 	for (unsigned int i = 0; i < 255; i++)
 		mGlyphCacheArray[i] = NULL;
 
-	// preload ASCII; not 127 (DEL), which no glyph covers and which loads every fallback font
-	sDavosRaster = sDavosUpload = 0;
-	Uint64 davosStart = SDL_GetPerformanceCounter();
+	// preload ASCII into one buffer, upload once; not 127 (DEL), which loads every fallback font
+	sStaging = true;
 
 	for (unsigned int i = 32; i < 127; i++)
 		getGlyph(i);
 
-	double davosMs = 1000.0 / SDL_GetPerformanceFrequency();
-	fprintf(stderr, "davos: font %s size %d total %.1f raster %.1f upload %.1f ms\n",
-		mPath.c_str(), mSize, (SDL_GetPerformanceCounter() - davosStart) * davosMs,
-		sDavosRaster * davosMs, sDavosUpload * davosMs);
+	flushStage();
+	sStaging = false;
+	std::vector<unsigned char>().swap(sStage);
 
 	// getGlyph(61446);
 	
@@ -381,11 +392,7 @@ Font::Glyph* Font::getGlyph(unsigned int id)
 
 	FT_GlyphSlot g = face->glyph;
 
-	Uint64 davosRasterStart = SDL_GetPerformanceCounter();
-	int davosErr = FT_Load_Char(face, id, FT_LOAD_RENDER);
-	sDavosRaster += SDL_GetPerformanceCounter() - davosRasterStart;
-
-	if (davosErr)
+	if (FT_Load_Char(face, id, FT_LOAD_RENDER))
 	{
 		LOG(LogError) << "Could not find glyph for character " << id << " for font " << mPath << ", size " << mSize << "!";
 		return NULL;
@@ -414,9 +421,23 @@ Font::Glyph* Font::getGlyph(unsigned int id)
 	pGlyph->bearing = Vector2f((float)g->metrics.horiBearingX / 64.0f, (float)g->metrics.horiBearingY / 64.0f);
 
 	// upload glyph bitmap to texture
-	Uint64 davosUploadStart = SDL_GetPerformanceCounter();
-	Renderer::updateTexture(tex->textureId, Renderer::Texture::ALPHA, cursor.x(), cursor.y(), glyphSize.x(), glyphSize.y(), g->bitmap.buffer);
-	sDavosUpload += SDL_GetPerformanceCounter() - davosUploadStart;
+	if (sStaging)
+	{
+		if (sStageTex != tex->textureId)
+		{
+			flushStage();
+			sStageTex = tex->textureId;
+			sStageWidth = tex->textureSize.x();
+			sStage.assign(tex->textureSize.x() * tex->textureSize.y(), 0);
+		}
+
+		for (int row = 0; row < glyphSize.y(); row++)
+			memcpy(&sStage[(cursor.y() + row) * sStageWidth + cursor.x()], g->bitmap.buffer + row * g->bitmap.pitch, glyphSize.x());
+
+		sStageRows = std::max(sStageRows, cursor.y() + glyphSize.y());
+	}
+	else
+		Renderer::updateTexture(tex->textureId, Renderer::Texture::ALPHA, cursor.x(), cursor.y(), glyphSize.x(), glyphSize.y(), g->bitmap.buffer);
 
 	// update max glyph height
 	if (id != 61446 && glyphSize.y() > mMaxGlyphHeight)
