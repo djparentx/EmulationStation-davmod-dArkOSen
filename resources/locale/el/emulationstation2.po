@@ -3105,3 +3105,7 @@ msgstr "ΟΜΙΧΛΗ"
 #:
 msgid "VOLUME"
 msgstr "ΕΝΤΑΣΗ"
+
+#:
+msgid "THEME GALLERY"
+msgstr "ΓΚΑΛΕΡΙ ΘΕΜΑΤΩΝ"

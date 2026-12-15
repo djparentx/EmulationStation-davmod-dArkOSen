@@ -2631,3 +2631,7 @@ msgstr "SƯƠNG MÙ"
 #:
 msgid "VOLUME"
 msgstr "ÂM LƯỢNG"
+
+#:
+msgid "THEME GALLERY"
+msgstr "THƯ VIỆN GIAO DIỆN"

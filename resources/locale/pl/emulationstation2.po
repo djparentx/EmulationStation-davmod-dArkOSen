@@ -3611,3 +3611,7 @@ msgstr "MGŁA"
 #:
 msgid "VOLUME"
 msgstr "GŁOŚNOŚĆ"
+
+#:
+msgid "THEME GALLERY"
+msgstr "GALERIA MOTYWÓW"

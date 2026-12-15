@@ -2166,3 +2166,7 @@ msgstr "霧"
 #:
 msgid "VOLUME"
 msgstr "音量"
+
+#:
+msgid "THEME GALLERY"
+msgstr "テーマギャラリー"

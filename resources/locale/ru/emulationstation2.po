@@ -4323,3 +4323,7 @@ msgstr "МЕРЦАНИЕ"
 #:
 msgid "FOG"
 msgstr "ТУМАН"
+
+#:
+msgid "THEME GALLERY"
+msgstr "ГАЛЕРЕЯ ТЕМ"

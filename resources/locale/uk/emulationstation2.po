@@ -4396,3 +4396,7 @@ msgstr "МЕРЕХТІННЯ"
 #:
 msgid "FOG"
 msgstr "ТУМАН"
+
+#:
+msgid "THEME GALLERY"
+msgstr "ГАЛЕРЕЯ ТЕМ"

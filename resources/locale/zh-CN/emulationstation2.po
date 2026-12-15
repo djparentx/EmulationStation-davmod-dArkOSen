@@ -4317,3 +4317,7 @@ msgstr "闪烁"
 #:
 msgid "FOG"
 msgstr "雾"
+
+#:
+msgid "THEME GALLERY"
+msgstr "主题画廊"

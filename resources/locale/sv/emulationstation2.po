@@ -4074,3 +4074,7 @@ msgstr "DIMMA"
 #:
 msgid "VOLUME"
 msgstr "VOLYM"
+
+#:
+msgid "THEME GALLERY"
+msgstr "TEMAGALLERI"

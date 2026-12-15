@@ -4321,3 +4321,7 @@ msgstr "閃爍"
 #:
 msgid "FOG"
 msgstr "霧"
+
+#:
+msgid "THEME GALLERY"
+msgstr "主題圖庫"

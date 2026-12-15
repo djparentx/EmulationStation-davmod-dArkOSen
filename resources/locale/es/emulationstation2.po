@@ -3422,3 +3422,7 @@ msgstr "NIEBLA"
 #:
 msgid "VOLUME"
 msgstr "VOLUMEN"
+
+#:
+msgid "THEME GALLERY"
+msgstr "GALERÍA DE TEMAS"

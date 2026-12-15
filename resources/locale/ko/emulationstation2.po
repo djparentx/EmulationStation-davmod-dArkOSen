@@ -2421,3 +2421,7 @@ msgstr "안개"
 #:
 msgid "VOLUME"
 msgstr "음량"
+
+#:
+msgid "THEME GALLERY"
+msgstr "테마 갤러리"

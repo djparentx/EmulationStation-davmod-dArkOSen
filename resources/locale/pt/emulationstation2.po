@@ -2306,3 +2306,7 @@ msgstr "NEVOEIRO"
 #:
 msgid "VOLUME"
 msgstr "VOLUME"
+
+#:
+msgid "THEME GALLERY"
+msgstr "GALERIA DE TEMAS"
