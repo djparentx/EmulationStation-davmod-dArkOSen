@@ -3416,6 +3416,20 @@ void GuiMenu::openUISettings()
 	screensaver_row.makeAcceptInputHandler(std::bind(&GuiMenu::openScreensaverOptions, this));
 	s->addRow(screensaver_row);
 
+	// ThemeGallery
+	ComponentListRow themegallery_row;
+	themegallery_row.addElement(std::make_shared<TextComponent>(mWindow, _("THEME GALLERY"), theme->Text.font, theme->Text.color), true);
+	themegallery_row.addElement(makeArrow(mWindow), false);
+	themegallery_row.makeAcceptInputHandler([this] {
+		AudioManager::getInstance()->deinit();
+		VolumeControl::getInstance()->deinit();
+		mWindow->deinit(true);
+		system("/bin/bash /usr/local/bin/themegallery/ThemeGallery.sh 2>&1 > /dev/tty1");
+		mWindow->init(true);
+		VolumeControl::getInstance()->init();
+		AudioManager::getInstance()->init();
+	});
+	s->addRow(themegallery_row);
 
 	//#ifndef WIN32
 		//UI mode
