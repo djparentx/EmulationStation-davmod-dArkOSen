@@ -3424,7 +3424,7 @@ void GuiMenu::openUISettings()
 		AudioManager::getInstance()->deinit();
 		VolumeControl::getInstance()->deinit();
 		mWindow->deinit(true);
-		system("/bin/bash /usr/local/bin/themegallery/ThemeGallery.sh 2>&1 > /dev/tty1");
+		::system("/bin/bash /usr/local/bin/themegallery/ThemeGallery.sh 2>&1 > /dev/tty1");
 		mWindow->init(true);
 		VolumeControl::getInstance()->init();
 		AudioManager::getInstance()->init();
