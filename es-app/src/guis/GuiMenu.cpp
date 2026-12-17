@@ -1698,8 +1698,11 @@ void GuiMenu::openBluetoothSettings()
 			}
 			AudioManager::getInstance()->deinit();
 			VolumeControl::getInstance()->deinit();
+			snd_config_update_free_global(); // drop ALSA's cached .asoundrc so the reopen reads the direct config
 			VolumeControl::getInstance()->init();
 			AudioManager::getInstance()->init();
+			if (Settings::getInstance()->getBool("audio.bgmusic"))
+				AudioManager::getInstance()->playRandomMusic();
 		}
 	});
 	s->addWithLabel(_("BLUETOOTH ENABLED"), btSwitch);
