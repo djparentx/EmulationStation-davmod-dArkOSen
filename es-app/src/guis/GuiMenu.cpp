@@ -1823,15 +1823,6 @@ void GuiMenu::connectBluetoothDevice(const std::string& mac)
 	if (connected && stable)
 	{
 		if (mBtStatusText) mBtStatusText->setText(name);
-		// One-time reset of ES audio, 1s after the connect is confirmed
-		if (isAudio)
-		{
-			std::this_thread::sleep_for(std::chrono::seconds(1));
-			AudioManager::getInstance()->deinit();
-			VolumeControl::getInstance()->deinit();
-			VolumeControl::getInstance()->init();
-			AudioManager::getInstance()->init();
-		}
 		mWindow->pushGui(new GuiMsgBox(mWindow, _("CONNECTED TO") + "\n" + name, _("OK")));
 	}
 	else
