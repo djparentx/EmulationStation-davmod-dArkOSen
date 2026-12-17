@@ -1700,8 +1700,6 @@ void GuiMenu::openBluetoothSettings()
 			VolumeControl::getInstance()->deinit();
 			VolumeControl::getInstance()->init();
 			AudioManager::getInstance()->init();
-			if (Settings::getInstance()->getBool("audio.bgmusic"))
-				AudioManager::getInstance()->playRandomMusic();
 		}
 	});
 	s->addWithLabel(_("BLUETOOTH ENABLED"), btSwitch);
@@ -1833,8 +1831,6 @@ void GuiMenu::connectBluetoothDevice(const std::string& mac)
 			VolumeControl::getInstance()->deinit();
 			VolumeControl::getInstance()->init();
 			AudioManager::getInstance()->init();
-			if (Settings::getInstance()->getBool("audio.bgmusic"))
-				AudioManager::getInstance()->playRandomMusic();
 		}
 		mWindow->pushGui(new GuiMsgBox(mWindow, _("CONNECTED TO") + "\n" + name, _("OK")));
 	}
