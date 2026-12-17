@@ -43,6 +43,13 @@ private:
 	void activateConnection(const std::string& connName);
 	void deleteConnections();
 	void openNetworkSettings();
+	void openBluetoothSettings();
+	void scanBluetooth();
+	void connectBluetoothDevice(const std::string& mac);
+	void connectKnownDevice();
+	void disconnectBluetoothDevice();
+	void forgetBluetoothDevice();
+	bool btCheckPower();
 	void openQuickStatusMenu();
 	void openBatterySettings();
 	void openSaveSyncSettings();
@@ -112,6 +119,7 @@ private:
 	TextComponent mVersion;
 	std::shared_ptr<TextComponent> mWifiStatusText;
 	std::vector<std::pair<std::string, int>> mWifiNetworks;
+	std::shared_ptr<TextComponent> mBtStatusText;
 };
 
 #endif // ES_APP_GUIS_GUI_MENU_H
