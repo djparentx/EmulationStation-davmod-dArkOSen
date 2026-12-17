@@ -447,7 +447,7 @@ static bool btRealPowered()
 // Same order as the old BT Manager main menu: state file first, real check if it is missing
 static bool btIsPowered()
 {
-	std::string state = executeCommand("cat /tmp/bt_manager_state 2>/dev/null");
+	std::string state = executeCommand("cat /var/cache/bt_manager_state 2>/dev/null");
 	if (state == "ON" || state == "OFF")
 	{
 		btLog("state file: " + state);
@@ -1674,9 +1674,9 @@ void GuiMenu::openBluetoothSettings()
 	btSwitch->setState(btOn);
 	btSwitch->setOnChangedCallback([btSwitch] {
 		std::string cmd = btSwitch->getState()
-			? "sudo /usr/local/bin/bt_enable.sh"
-			: "sudo /usr/local/bin/bt_disable.sh";
-		int rc = system((cmd + " >> /home/ark/.config/bt_settings.log 2>&1").c_str());
+			? "/usr/local/bin/bt_enable.sh"
+			: "/usr/local/bin/bt_disable.sh";
+		int rc = system(cmd.c_str());
 		btLog(cmd + " rc=" + std::to_string(rc));
 	});
 	s->addWithLabel(_("BLUETOOTH ENABLED"), btSwitch);
@@ -1763,7 +1763,7 @@ void GuiMenu::connectBluetoothDevice(const std::string& mac)
 
 	mWindow->renderLoadingScreen(_("CONNECTING TO") + " " + name + "...");
 
-	system("sudo /usr/local/bin/bt_enable.sh check-pulse");
+	system("/usr/local/bin/bt_enable.sh check-pulse");
 	std::this_thread::sleep_for(std::chrono::milliseconds(500));
 	system("sudo systemctl stop bluetooth-icon-updater.service 2>/dev/null || true");
 
@@ -1784,7 +1784,7 @@ void GuiMenu::connectBluetoothDevice(const std::string& mac)
 	}
 
 	if (isAudio)
-		system("sudo /usr/local/bin/bt_enable.sh audio-fix");
+		system("/usr/local/bin/bt_enable.sh audio-fix");
 
 	// --- Wait for stable connection ---
 	std::this_thread::sleep_for(isAudio ? std::chrono::milliseconds(2000) : std::chrono::milliseconds(500));
@@ -1853,7 +1853,7 @@ void GuiMenu::disconnectBluetoothDevice()
 		s->addEntry(name, true, [this, mac, name] {
 			mWindow->renderLoadingScreen(_("DISCONNECTING") + "...");
 			executeCommandArgv({"sudo", "timeout", "5", "bluetoothctl", "disconnect", mac}, false);
-			system("sudo /usr/local/bin/bt_disable.sh audio-internal");
+			system("/usr/local/bin/bt_disable.sh audio-internal");
 
 			if (btInfo(mac).find("Connected: no") != std::string::npos)
 			{
