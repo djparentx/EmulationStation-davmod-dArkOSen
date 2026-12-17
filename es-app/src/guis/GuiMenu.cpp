@@ -464,16 +464,6 @@ static bool btIsPowered()
 	return btRealPowered();
 }
 
-// Reopen ES audio so it follows the current .asoundrc / PulseAudio routing.
-// Same calls and order as the old BLUETOOTH MANAGER entry used around the script.
-static void btReopenAudio()
-{
-	AudioManager::getInstance()->deinit();
-	VolumeControl::getInstance()->deinit();
-	VolumeControl::getInstance()->init();
-	AudioManager::getInstance()->init();
-}
-
 // Check current LED color: gpio77 value 1 = red, 0 = blue/green
 static bool isLedRed()
 {
@@ -1689,27 +1679,32 @@ void GuiMenu::openBluetoothSettings()
 	// --- Bluetooth Enabled toggle ---
 	auto btSwitch = std::make_shared<SwitchComponent>(mWindow);
 	btSwitch->setState(btOn);
-	btSwitch->setOnChangedCallback([s, btSwitch] {
+	btSwitch->setOnChangedCallback([btSwitch] {
 		std::string cmd = btSwitch->getState()
 			? "/usr/local/bin/bt_enable.sh"
 			: "/usr/local/bin/bt_disable.sh";
 		int rc = system(cmd.c_str());
 		btLog(cmd + " rc=" + std::to_string(rc));
-		s->setVariable("btToggled", true);
 	});
 	s->addWithLabel(_("BLUETOOTH ENABLED"), btSwitch);
-
-	// Reopen ES audio on leaving the page, after the scripts' background work is done
-	s->onFinalize([s] {
-		if (s->getVariable("btToggled"))
-			btReopenAudio();
-	});
 
 	// --- Actions (always visible, each checks the power state itself) ---
 	s->addEntry(_("SCAN FOR DEVICES"), true, [this] { scanBluetooth(); }, "");
 	s->addEntry(_("CONNECT KNOWN DEVICE"), true, [this] { connectKnownDevice(); }, "");
 	s->addEntry(_("DISCONNECT DEVICE"), true, [this] { disconnectBluetoothDevice(); }, "");
 	s->addEntry(_("FORGET DEVICE"), true, [this] { forgetBluetoothDevice(); }, "");
+
+	// On leaving: reopen ES audio and window, same calls and order as the old BLUETOOTH MANAGER entry
+	s->onFinalize([this] {
+		AudioManager::getInstance()->deinit();
+		VolumeControl::getInstance()->deinit();
+		mWindow->deinit(true);
+		mWindow->init(true);
+		VolumeControl::getInstance()->init();
+		AudioManager::getInstance()->init();
+		if (Settings::getInstance()->getBool("audio.bgmusic"))
+			AudioManager::getInstance()->playRandomMusic();
+	});
 
 	mWindow->pushGui(s);
 }
@@ -1824,8 +1819,6 @@ void GuiMenu::connectBluetoothDevice(const std::string& mac)
 	if (connected && stable)
 	{
 		if (mBtStatusText) mBtStatusText->setText(name);
-		if (isAudio)
-			btReopenAudio();
 		mWindow->pushGui(new GuiMsgBox(mWindow, _("CONNECTED TO") + "\n" + name, _("OK")));
 	}
 	else
@@ -1880,7 +1873,6 @@ void GuiMenu::disconnectBluetoothDevice()
 			mWindow->renderLoadingScreen(_("DISCONNECTING") + "...");
 			executeCommandArgv({"sudo", "timeout", "5", "bluetoothctl", "disconnect", mac}, false);
 			system("/usr/local/bin/bt_disable.sh audio-internal");
-			btReopenAudio();
 
 			if (btInfo(mac).find("Connected: no") != std::string::npos)
 			{
