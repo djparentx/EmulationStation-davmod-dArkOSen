@@ -428,12 +428,6 @@ static BtDevice btConnectedDevice()
 	return BtDevice();
 }
 
-static void btLog(const std::string& msg)
-{
-	std::ofstream f("/home/ark/.config/bt_settings.log", std::ios::app);
-	if (f) f << msg << "\n";
-}
-
 // Real adapter check: the same three tests as Get_Power_Status
 static bool btRealPowered()
 {
@@ -442,7 +436,6 @@ static bool btRealPowered()
 	bool blocked = executeCommand("rfkill list bluetooth 2>/dev/null").find("Soft blocked: yes") != std::string::npos;
 	bool svc = executeCommand("systemctl is-active --quiet bluetooth && echo 1 || echo 0").find("1") != std::string::npos;
 	bool powered = btStripAnsi(executeCommand("echo show | sudo timeout 5 bluetoothctl 2>/dev/null")).find("Powered: yes") != std::string::npos;
-	btLog(std::string("real check: blocked=") + (blocked ? "yes" : "no") + " service_active=" + (svc ? "yes" : "no") + " powered=" + (powered ? "yes" : "no"));
 	return !blocked && svc && powered;
 }
 
@@ -451,16 +444,9 @@ static bool btIsPowered()
 {
 	std::string state = executeCommand("cat /var/cache/bt_manager_state 2>/dev/null");
 	if (state.find("ON") != std::string::npos)
-	{
-		btLog("state file: ON");
 		return true;
-	}
 	if (state.find("OFF") != std::string::npos)
-	{
-		btLog("state file: OFF");
 		return false;
-	}
-	btLog("state file: missing");
 	return btRealPowered();
 }
 
@@ -1576,7 +1562,7 @@ void GuiMenu::openNetworkSettings()
 	// --- Show Bluetooth toggle ---
 	auto btShowSwitch = std::make_shared<SwitchComponent>(mWindow);
 	btShowSwitch->setState(Settings::getInstance()->getBool("ShowBluetooth"));
-	btShowSwitch->setOnChangedCallback([this, btShowSwitch] {
+	btShowSwitch->setOnChangedCallback([this, s, btShowSwitch] {
 		bool nowOn = btShowSwitch->getState();
 
 		if (nowOn)
@@ -1607,6 +1593,7 @@ void GuiMenu::openNetworkSettings()
 
 			Settings::getInstance()->setBool("ShowBluetooth", true);
 			Settings::getInstance()->saveFile();
+			s->setVariable("reloadGuiMenu", true);
 			mWindow->pushGui(new GuiMsgBox(mWindow, _("BLUETOOTH INSTALLED") + "\n" + _("REBOOT BEFORE USING BLUETOOTH"), _("OK")));
 		}
 		else
@@ -1615,13 +1602,22 @@ void GuiMenu::openNetworkSettings()
 			system("/usr/local/bin/bt_uninstall.sh > /home/ark/.config/bt_uninstall.log 2>&1");
 			Settings::getInstance()->setBool("ShowBluetooth", false);
 			Settings::getInstance()->saveFile();
+			s->setVariable("reloadGuiMenu", true);
 		}
 	});
 	s->addWithLabel(_("SHOW BLUETOOTH"), btShowSwitch);
 
-	s->onFinalize([s, this] {
+	auto pthis = this;
+	Window* window = mWindow;
+	s->onFinalize([s, pthis, window] {
 		if (s->getVariable("reloadAll"))
-			ViewController::get()->reloadAll(mWindow);
+			ViewController::get()->reloadAll(window);
+
+		if (s->getVariable("reloadGuiMenu"))
+		{
+			delete pthis;
+			window->pushGui(new GuiMenu(window, false));
+		}
 	});
 
 	mWindow->pushGui(s);
@@ -1683,8 +1679,7 @@ void GuiMenu::openBluetoothSettings()
 		std::string cmd = btSwitch->getState()
 			? "/usr/local/bin/bt_enable.sh"
 			: "/usr/local/bin/bt_disable.sh";
-		int rc = system(cmd.c_str());
-		btLog(cmd + " rc=" + std::to_string(rc));
+		system(cmd.c_str());
 	});
 	s->addWithLabel(_("BLUETOOTH ENABLED"), btSwitch);
 
