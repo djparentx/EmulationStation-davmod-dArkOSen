@@ -1686,6 +1686,23 @@ void GuiMenu::openBluetoothSettings()
 			? "/usr/local/bin/bt_enable.sh"
 			: "/usr/local/bin/bt_disable.sh";
 		system(cmd.c_str());
+		if (!btSwitch->getState())
+		{
+			// Disable_BT stops pulseaudio in the background; reopen ES audio once it is gone
+			for (int i = 0; i < 32; i++)
+			{
+				std::string pa = executeCommand("systemctl is-active pulseaudio");
+				if (pa.find("inactive") != std::string::npos || pa.find("failed") != std::string::npos)
+					break;
+				std::this_thread::sleep_for(std::chrono::milliseconds(500));
+			}
+			AudioManager::getInstance()->deinit();
+			VolumeControl::getInstance()->deinit();
+			VolumeControl::getInstance()->init();
+			AudioManager::getInstance()->init();
+			if (Settings::getInstance()->getBool("audio.bgmusic"))
+				AudioManager::getInstance()->playRandomMusic();
+		}
 	});
 	s->addWithLabel(_("BLUETOOTH ENABLED"), btSwitch);
 
