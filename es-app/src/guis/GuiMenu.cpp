@@ -1553,7 +1553,7 @@ void GuiMenu::openNetworkSettings()
 			if (access("/usr/local/bin/bt_install.sh", F_OK) != 0)
 			{
 				btShowSwitch->setState(false);
-				mWindow->pushGui(new GuiMsgBox(mWindow, _("BLUETOOTH SCRIPTS NOT FOUND\n/usr/local/bin/bt_install.sh"), _("OK")));
+				mWindow->pushGui(new GuiMsgBox(mWindow, _("BLUETOOTH SCRIPTS NOT FOUND") + "\n/usr/local/bin/bt_install.sh", _("OK")));
 				return;
 			}
 
