@@ -437,8 +437,10 @@ static void btLog(const std::string& msg)
 // Real adapter check: the same three tests as Get_Power_Status
 static bool btRealPowered()
 {
-	bool blocked = executeCommand("rfkill list bluetooth 2>/dev/null | grep -c 'Soft blocked: yes'") != "0";
-	bool svc = executeCommand("systemctl is-active bluetooth 2>/dev/null") == "active";
+	// executeCommand() keeps the trailing newline (Utils::String::trim only strips spaces/tabs),
+	// so match with find() like the wifi code does, never with ==
+	bool blocked = executeCommand("rfkill list bluetooth 2>/dev/null").find("Soft blocked: yes") != std::string::npos;
+	bool svc = executeCommand("systemctl is-active --quiet bluetooth && echo 1 || echo 0").find("1") != std::string::npos;
 	bool powered = btStripAnsi(executeCommand("echo show | sudo timeout 5 bluetoothctl 2>/dev/null")).find("Powered: yes") != std::string::npos;
 	btLog(std::string("real check: blocked=") + (blocked ? "yes" : "no") + " service_active=" + (svc ? "yes" : "no") + " powered=" + (powered ? "yes" : "no"));
 	return !blocked && svc && powered;
@@ -448,10 +450,15 @@ static bool btRealPowered()
 static bool btIsPowered()
 {
 	std::string state = executeCommand("cat /var/cache/bt_manager_state 2>/dev/null");
-	if (state == "ON" || state == "OFF")
+	if (state.find("ON") != std::string::npos)
 	{
-		btLog("state file: " + state);
-		return state == "ON";
+		btLog("state file: ON");
+		return true;
+	}
+	if (state.find("OFF") != std::string::npos)
+	{
+		btLog("state file: OFF");
+		return false;
 	}
 	btLog("state file: missing");
 	return btRealPowered();
