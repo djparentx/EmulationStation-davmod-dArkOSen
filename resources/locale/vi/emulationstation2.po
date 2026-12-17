@@ -2657,12 +2657,12 @@ msgid "CURRENT DEVICE"
 msgstr "THIẾT BỊ HIỆN TẠI"
 
 #:
-msgid "MAC"
-msgstr "MAC"
+msgid "DEVICE MAC"
+msgstr "MAC THIẾT BỊ"
 
 #:
-msgid "TYPE"
-msgstr "LOẠI"
+msgid "DEVICE TYPE"
+msgstr "LOẠI THIẾT BỊ"
 
 #:
 msgid "BLUETOOTH ENABLED"

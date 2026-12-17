@@ -3266,12 +3266,12 @@ msgid "CURRENT DEVICE"
 msgstr "DISPOSITIVO ATUAL"
 
 #:
-msgid "MAC"
-msgstr "MAC"
+msgid "DEVICE MAC"
+msgstr "MAC DO DISPOSITIVO"
 
 #:
-msgid "TYPE"
-msgstr "TIPO"
+msgid "DEVICE TYPE"
+msgstr "TIPO DE DISPOSITIVO"
 
 #:
 msgid "BLUETOOTH ENABLED"

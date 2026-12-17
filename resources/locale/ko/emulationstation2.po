@@ -2447,12 +2447,12 @@ msgid "CURRENT DEVICE"
 msgstr "현재 기기"
 
 #:
-msgid "MAC"
-msgstr "MAC"
+msgid "DEVICE MAC"
+msgstr "기기 MAC"
 
 #:
-msgid "TYPE"
-msgstr "유형"
+msgid "DEVICE TYPE"
+msgstr "기기 유형"
 
 #:
 msgid "BLUETOOTH ENABLED"

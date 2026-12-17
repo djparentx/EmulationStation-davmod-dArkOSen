@@ -5174,12 +5174,12 @@ msgid "CURRENT DEVICE"
 msgstr "GEÇERLİ CİHAZ"
 
 #:
-msgid "MAC"
-msgstr "MAC"
+msgid "DEVICE MAC"
+msgstr "CİHAZ MAC"
 
 #:
-msgid "TYPE"
-msgstr "TÜR"
+msgid "DEVICE TYPE"
+msgstr "CİHAZ TÜRÜ"
 
 #:
 msgid "BLUETOOTH ENABLED"

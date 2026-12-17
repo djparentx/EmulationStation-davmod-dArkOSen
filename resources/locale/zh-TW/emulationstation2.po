@@ -4347,12 +4347,12 @@ msgid "CURRENT DEVICE"
 msgstr "目前裝置"
 
 #:
-msgid "MAC"
-msgstr "MAC"
+msgid "DEVICE MAC"
+msgstr "裝置 MAC"
 
 #:
-msgid "TYPE"
-msgstr "類型"
+msgid "DEVICE TYPE"
+msgstr "裝置類型"
 
 #:
 msgid "BLUETOOTH ENABLED"

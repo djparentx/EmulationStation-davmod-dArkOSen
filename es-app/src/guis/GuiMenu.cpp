@@ -1670,13 +1670,13 @@ void GuiMenu::openBluetoothSettings()
 	// --- MAC / Type / Battery (only when a device is connected) ---
 	if (connected)
 	{
-		s->addWithLabel(_("MAC"), std::make_shared<TextComponent>(mWindow, cur.mac, font, color));
+		s->addWithLabel(_("DEVICE MAC"), std::make_shared<TextComponent>(mWindow, cur.mac, font, color));
 
 		std::string icon = btField(curInfo, "Icon");
 		std::string type = "Other";
 		if (icon.compare(0, 6, "audio-") == 0) type = "Audio";
 		else if (icon.compare(0, 6, "input-") == 0) type = "Input";
-		s->addWithLabel(_("TYPE"), std::make_shared<TextComponent>(mWindow, type, font, color));
+		s->addWithLabel(_("DEVICE TYPE"), std::make_shared<TextComponent>(mWindow, type, font, color));
 
 		std::string battery = "N/A";
 		std::string bat = btField(curInfo, "Battery Percentage");

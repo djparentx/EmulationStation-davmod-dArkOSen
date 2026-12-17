@@ -4349,12 +4349,12 @@ msgid "CURRENT DEVICE"
 msgstr "ТЕКУЩЕЕ УСТРОЙСТВО"
 
 #:
-msgid "MAC"
-msgstr "MAC"
+msgid "DEVICE MAC"
+msgstr "MAC УСТРОЙСТВА"
 
 #:
-msgid "TYPE"
-msgstr "ТИП"
+msgid "DEVICE TYPE"
+msgstr "ТИП УСТРОЙСТВА"
 
 #:
 msgid "BLUETOOTH ENABLED"

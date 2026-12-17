@@ -4343,12 +4343,12 @@ msgid "CURRENT DEVICE"
 msgstr "当前设备"
 
 #:
-msgid "MAC"
-msgstr "MAC"
+msgid "DEVICE MAC"
+msgstr "设备 MAC"
 
 #:
-msgid "TYPE"
-msgstr "类型"
+msgid "DEVICE TYPE"
+msgstr "设备类型"
 
 #:
 msgid "BLUETOOTH ENABLED"

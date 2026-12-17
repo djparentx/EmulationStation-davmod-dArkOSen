@@ -3312,12 +3312,12 @@ msgid "CURRENT DEVICE"
 msgstr "AKTUELLES GERÄT"
 
 #:
-msgid "MAC"
-msgstr "MAC"
+msgid "DEVICE MAC"
+msgstr "GERÄTE-MAC"
 
 #:
-msgid "TYPE"
-msgstr "TYP"
+msgid "DEVICE TYPE"
+msgstr "GERÄTETYP"
 
 #:
 msgid "BLUETOOTH ENABLED"

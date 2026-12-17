@@ -4560,12 +4560,12 @@ msgid "CURRENT DEVICE"
 msgstr "ПОТОЧНИЙ ПРИСТРІЙ"
 
 #:
-msgid "MAC"
-msgstr "MAC"
+msgid "DEVICE MAC"
+msgstr "MAC ПРИСТРОЮ"
 
 #:
-msgid "TYPE"
-msgstr "ТИП"
+msgid "DEVICE TYPE"
+msgstr "ТИП ПРИСТРОЮ"
 
 #:
 msgid "BLUETOOTH ENABLED"

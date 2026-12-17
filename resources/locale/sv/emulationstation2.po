@@ -4100,12 +4100,12 @@ msgid "CURRENT DEVICE"
 msgstr "AKTUELL ENHET"
 
 #:
-msgid "MAC"
-msgstr "MAC"
+msgid "DEVICE MAC"
+msgstr "ENHETENS MAC"
 
 #:
-msgid "TYPE"
-msgstr "TYP"
+msgid "DEVICE TYPE"
+msgstr "ENHETSTYP"
 
 #:
 msgid "BLUETOOTH ENABLED"

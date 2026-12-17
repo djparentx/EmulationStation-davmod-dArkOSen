@@ -3131,12 +3131,12 @@ msgid "CURRENT DEVICE"
 msgstr "ΤΡΕΧΟΥΣΑ ΣΥΣΚΕΥΗ"
 
 #:
-msgid "MAC"
-msgstr "MAC"
+msgid "DEVICE MAC"
+msgstr "MAC ΣΥΣΚΕΥΗΣ"
 
 #:
-msgid "TYPE"
-msgstr "ΤΥΠΟΣ"
+msgid "DEVICE TYPE"
+msgstr "ΤΥΠΟΣ ΣΥΣΚΕΥΗΣ"
 
 #:
 msgid "BLUETOOTH ENABLED"

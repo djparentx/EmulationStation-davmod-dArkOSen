@@ -2192,12 +2192,12 @@ msgid "CURRENT DEVICE"
 msgstr "現在のデバイス"
 
 #:
-msgid "MAC"
-msgstr "MAC"
+msgid "DEVICE MAC"
+msgstr "デバイスMAC"
 
 #:
-msgid "TYPE"
-msgstr "種類"
+msgid "DEVICE TYPE"
+msgstr "デバイスの種類"
 
 #:
 msgid "BLUETOOTH ENABLED"
