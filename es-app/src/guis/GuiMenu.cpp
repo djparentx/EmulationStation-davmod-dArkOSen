@@ -71,6 +71,8 @@ GuiMenu::GuiMenu(Window* window, bool animate) : GuiComponent(window), mMenu(win
 		// addEntry(_("CONFIGURE INPUT"), true, [this] { openConfigInput(); }, "iconControllers");
 
 		addEntry(_("NETWORK SETTINGS"), true, [this] { openNetworkSettings(); }, "iconNetwork");
+		if (Settings::getInstance()->getBool("ShowBluetooth"))
+			addEntry(_("BLUETOOTH SETTINGS"), true, [this] { openBluetoothSettings(); }, "iconNetwork");
 	}
 	
 	addEntry(_("SOUND SETTINGS"), true, [this] { openSoundSettings(); }, "iconSound");
@@ -313,6 +315,139 @@ static bool isWifiRfkillBlocked()
 {
     std::string result = executeCommand("cat /var/cache/wifi_manager_state 2>/dev/null");
     return result.find("OFF") != std::string::npos;
+}
+
+// ============================================================================
+// Bluetooth helpers (ported from BT Manager.sh)
+// ============================================================================
+struct BtDevice { std::string mac; std::string name; };
+
+static std::string btStripAnsi(const std::string& in)
+{
+	std::string out;
+	for (size_t i = 0; i < in.size(); i++)
+	{
+		// same as sed 's/\x1b\[[0-9;]*m//g': only color codes are removed
+		if (in[i] == '\033' && i + 1 < in.size() && in[i + 1] == '[')
+		{
+			size_t j = i + 2;
+			while (j < in.size() && (isdigit((unsigned char)in[j]) || in[j] == ';')) j++;
+			if (j < in.size() && in[j] == 'm')
+			{
+				i = j;
+				continue;
+			}
+		}
+		out += in[i];
+	}
+	return out;
+}
+
+// "AA:BB:CC:DD:EE:FF" only; used before any MAC goes into a shell string
+static bool btValidMac(const std::string& mac)
+{
+	if (mac.size() != 17) return false;
+	for (size_t i = 0; i < 17; i++)
+	{
+		if (i % 3 == 2) { if (mac[i] != ':') return false; }
+		else if (!isxdigit((unsigned char)mac[i])) return false;
+	}
+	return true;
+}
+
+// Name that is just a MAC address (':' or '-' separated)
+static bool btLooksLikeMac(const std::string& s)
+{
+	if (s.size() != 17) return false;
+	for (size_t i = 0; i < 17; i++)
+	{
+		if (i % 3 == 2) { if (s[i] != ':' && s[i] != '-') return false; }
+		else if (!isxdigit((unsigned char)s[i])) return false;
+	}
+	return true;
+}
+
+static std::string btInfo(const std::string& mac)
+{
+	return btStripAnsi(executeCommandArgv({"sudo", "timeout", "3", "bluetoothctl", "info", mac}, false));
+}
+
+// Value of "Key: value" in bluetoothctl info output ("" if absent)
+static std::string btField(const std::string& info, const std::string& key)
+{
+	std::istringstream ss(info);
+	std::string line;
+	while (std::getline(ss, line))
+	{
+		line = Utils::String::trim(line);
+		if (line.compare(0, key.size() + 1, key + ":") == 0)
+			return Utils::String::trim(line.substr(key.size() + 1));
+	}
+	return "";
+}
+
+static std::vector<BtDevice> btListDevices()
+{
+	std::vector<BtDevice> devs;
+	std::istringstream ss(btStripAnsi(executeCommandArgv({"sudo", "timeout", "5", "bluetoothctl", "devices"}, false)));
+	std::string line;
+	while (std::getline(ss, line))
+	{
+		line = Utils::String::trim(line);
+		if (line.compare(0, 7, "Device ") != 0) continue;
+		std::string rest = line.substr(7);
+		std::string mac = rest.substr(0, rest.find(' '));
+		if (!btValidMac(mac)) continue;
+		std::string name = (rest.size() > 18) ? Utils::String::trim(rest.substr(18)) : "";
+		devs.push_back({mac, name});
+	}
+	return devs;
+}
+
+// Paired, Bonded or Trusted (same test as Known_Devices / Forget_Device)
+static std::vector<BtDevice> btKnownDevices()
+{
+	std::vector<BtDevice> known;
+	for (auto& d : btListDevices())
+	{
+		std::string info = btInfo(d.mac);
+		if (info.find("Paired: yes") != std::string::npos ||
+			info.find("Bonded: yes") != std::string::npos ||
+			info.find("Trusted: yes") != std::string::npos)
+			known.push_back(d);
+	}
+	return known;
+}
+
+// First connected device, or an empty BtDevice
+static BtDevice btConnectedDevice()
+{
+	for (auto& d : btListDevices())
+		if (btInfo(d.mac).find("Connected: yes") != std::string::npos)
+			return d;
+	return BtDevice();
+}
+
+// Real adapter check: the same three tests as Get_Power_Status
+static bool btRealPowered()
+{
+	// executeCommand() keeps the trailing newline (Utils::String::trim only strips spaces/tabs),
+	// so match with find() like the wifi code does, never with ==
+	bool blocked = executeCommand("rfkill list bluetooth 2>/dev/null").find("Soft blocked: yes") != std::string::npos;
+	bool svc = executeCommand("systemctl is-active --quiet bluetooth && echo 1 || echo 0").find("1") != std::string::npos;
+	bool powered = btStripAnsi(executeCommand("echo show | sudo timeout 5 bluetoothctl 2>/dev/null")).find("Powered: yes") != std::string::npos;
+	return !blocked && svc && powered;
+}
+
+// Same order as the old BT Manager main menu: state file first, real check if it is missing
+static bool btIsPowered()
+{
+	std::string state = executeCommand("cat /var/cache/bt_manager_state 2>/dev/null");
+	if (state.find("ON") != std::string::npos)
+		return true;
+	if (state.find("OFF") != std::string::npos)
+		return false;
+	return btRealPowered();
 }
 
 // Check current LED color: gpio77 value 1 = red, 0 = blue/green
@@ -1424,27 +1559,361 @@ void GuiMenu::openNetworkSettings()
 
 	s->addWithLabel(_("WIFI MONITOR SERVICE"), wifiMonitorSwitch);
 
-	// --- Bluetooth Manager ---
-	s->addEntry(_("BLUETOOTH MANAGER"), false, [this] {
-		if (access("/usr/local/bin/BT Manager.sh", F_OK) == 0)
+	// --- Show Bluetooth toggle ---
+	auto btShowSwitch = std::make_shared<SwitchComponent>(mWindow);
+	btShowSwitch->setState(Settings::getInstance()->getBool("ShowBluetooth"));
+	btShowSwitch->setOnChangedCallback([this, s, btShowSwitch] {
+		bool nowOn = btShowSwitch->getState();
+
+		if (nowOn)
 		{
+			if (access("/usr/local/bin/bt_install.sh", F_OK) != 0)
+			{
+				btShowSwitch->setState(false);
+				mWindow->pushGui(new GuiMsgBox(mWindow, _("BLUETOOTH SCRIPTS NOT FOUND") + "\n/usr/local/bin/bt_install.sh", _("OK")));
+				return;
+			}
+
+			mWindow->renderLoadingScreen(_("PLEASE WAIT..."));
+			int status = system("/usr/local/bin/bt_install.sh > /home/ark/.config/bt_install.log 2>&1");
+			int code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+
+			if (code == 2)
+			{
+				btShowSwitch->setState(false);
+				mWindow->pushGui(new GuiMsgBox(mWindow, _("INTERNET REQUIRED") + "\n" + _("CONNECT TO A NETWORK TO INSTALL BLUETOOTH COMPONENTS"), _("OK")));
+				return;
+			}
+			if (code != 0)
+			{
+				btShowSwitch->setState(false);
+				mWindow->pushGui(new GuiMsgBox(mWindow, _("BLUETOOTH INSTALL FAILED") + "\n/home/ark/.config/bt_install.log", _("OK")));
+				return;
+			}
+
+			Settings::getInstance()->setBool("ShowBluetooth", true);
+			Settings::getInstance()->setString("AudioCard", "hw:0"); // bt_install.sh pins it; keep ES from overwriting
+			Settings::getInstance()->saveFile();
+			VolumeControl::getInstance()->deinit();
+			VolumeControl::getInstance()->init();
+			s->setVariable("reloadGuiMenu", true);
+			mWindow->pushGui(new GuiMsgBox(mWindow, _("BLUETOOTH INSTALLED") + "\n" + _("REBOOT BEFORE USING BLUETOOTH"), _("OK")));
+		}
+		else
+		{
+			mWindow->renderLoadingScreen(_("PLEASE WAIT..."));
+			system("/usr/local/bin/bt_uninstall.sh > /home/ark/.config/bt_uninstall.log 2>&1");
+			Settings::getInstance()->setBool("ShowBluetooth", false);
+			Settings::getInstance()->setString("AudioCard", "default"); // bt_uninstall.sh removes the hw:0 pin
+			Settings::getInstance()->saveFile();
+			VolumeControl::getInstance()->deinit();
+			VolumeControl::getInstance()->init();
+			s->setVariable("reloadGuiMenu", true);
+		}
+	});
+	s->addWithLabel(_("SHOW BLUETOOTH"), btShowSwitch);
+
+	auto pthis = this;
+	Window* window = mWindow;
+	s->onFinalize([s, pthis, window] {
+		if (s->getVariable("reloadAll"))
+			ViewController::get()->reloadAll(window);
+
+		if (s->getVariable("reloadGuiMenu"))
+		{
+			delete pthis;
+			window->pushGui(new GuiMenu(window, false));
+		}
+	});
+
+	mWindow->pushGui(s);
+}
+
+bool GuiMenu::btCheckPower()
+{
+	if (btIsPowered())
+		return true;
+	mWindow->pushGui(new GuiMsgBox(mWindow, _("BLUETOOTH DISABLED") + "\n" + _("ENABLE IT FIRST"), _("OK")));
+	return false;
+}
+
+void GuiMenu::openBluetoothSettings()
+{
+	auto s = new GuiSettings(mWindow, _("BLUETOOTH SETTINGS"));
+	auto font = ThemeData::getMenuTheme()->Text.font;
+	auto color = ThemeData::getMenuTheme()->Text.color;
+
+	bool btOn = btIsPowered();
+	BtDevice cur;
+	std::string curInfo;
+	if (btOn)
+	{
+		cur = btConnectedDevice();
+		if (!cur.mac.empty())
+			curInfo = btInfo(cur.mac);
+	}
+	bool connected = !cur.mac.empty();
+
+	// --- Current Device (always visible) ---
+	mBtStatusText = std::make_shared<TextComponent>(mWindow, connected ? (cur.name.empty() ? cur.mac : cur.name) : _("NOT CONNECTED"), font, color);
+	mBtStatusText->setLineSpacing(1.0f);
+	s->addWithLabel(_("CURRENT DEVICE"), mBtStatusText);
+
+	// --- MAC / Type / Battery (only when a device is connected) ---
+	if (connected)
+	{
+		s->addWithLabel(_("DEVICE MAC"), std::make_shared<TextComponent>(mWindow, cur.mac, font, color));
+
+		std::string icon = btField(curInfo, "Icon");
+		std::string type = "Other";
+		if (icon.compare(0, 6, "audio-") == 0) type = "Audio";
+		else if (icon.compare(0, 6, "input-") == 0) type = "Input";
+		s->addWithLabel(_("DEVICE TYPE"), std::make_shared<TextComponent>(mWindow, type, font, color));
+
+		std::string battery = "N/A";
+		std::string bat = btField(curInfo, "Battery Percentage");
+		size_t p1 = bat.find('('), p2 = bat.find(')');
+		if (p1 != std::string::npos && p2 != std::string::npos && p2 > p1 + 1)
+			battery = bat.substr(p1 + 1, p2 - p1 - 1) + "%";
+		s->addWithLabel(_("BATTERY LEVEL"), std::make_shared<TextComponent>(mWindow, battery, font, color));
+	}
+
+	// --- Bluetooth Enabled toggle ---
+	auto btSwitch = std::make_shared<SwitchComponent>(mWindow);
+	btSwitch->setState(btOn);
+	btSwitch->setOnChangedCallback([btSwitch] {
+		std::string cmd = btSwitch->getState()
+			? "/usr/local/bin/bt_enable.sh"
+			: "/usr/local/bin/bt_disable.sh";
+		system(cmd.c_str());
+		if (!btSwitch->getState())
+		{
+			// Disable_BT stops pulseaudio in the background; reopen ES audio once it is gone
+			for (int i = 0; i < 32; i++)
+			{
+				std::string pa = executeCommand("systemctl is-active pulseaudio");
+				if (pa.find("inactive") != std::string::npos || pa.find("failed") != std::string::npos)
+					break;
+				std::this_thread::sleep_for(std::chrono::milliseconds(500));
+			}
 			AudioManager::getInstance()->deinit();
 			VolumeControl::getInstance()->deinit();
-			mWindow->deinit(true);
-			system("/bin/bash \"/usr/local/bin/BT Manager.sh\" 2>&1 > /dev/tty1");
-			mWindow->init(true);
 			VolumeControl::getInstance()->init();
 			AudioManager::getInstance()->init();
 		}
-		else
-			mWindow->pushGui(new GuiMsgBox(mWindow, _("BLUETOOTH MANAGER NOT FOUND\n/usr/local/bin/BT Manager.sh"), _("OK")));
-	}, "iconBluetooth");
-
-	s->onFinalize([s, this] {
-		if (s->getVariable("reloadAll"))
-			ViewController::get()->reloadAll(mWindow);
 	});
+	s->addWithLabel(_("BLUETOOTH ENABLED"), btSwitch);
 
+	// --- Actions (always visible, each checks the power state itself) ---
+	s->addEntry(_("SCAN FOR DEVICES"), true, [this] { scanBluetooth(); }, "");
+	s->addEntry(_("CONNECT KNOWN DEVICE"), true, [this] { connectKnownDevice(); }, "");
+	s->addEntry(_("DISCONNECT DEVICE"), true, [this] { disconnectBluetoothDevice(); }, "");
+	s->addEntry(_("FORGET DEVICE"), true, [this] { forgetBluetoothDevice(); }, "");
+
+	mWindow->pushGui(s);
+}
+
+void GuiMenu::scanBluetooth()
+{
+	if (!btCheckPower())
+		return;
+
+	mWindow->renderLoadingScreen(_("SCANNING FOR BLUETOOTH DEVICES") + "...");
+
+	executeCommandArgv({"sudo", "rfkill", "unblock", "bluetooth"}, false);
+	executeCommandArgv({"sudo", "bluetoothctl", "power", "on"}, false);
+	executeCommandArgv({"sudo", "bluetoothctl", "agent", "on"}, false);
+	executeCommandArgv({"sudo", "bluetoothctl", "default-agent"}, false);
+	executeCommandArgv({"sudo", "bluetoothctl", "pairable", "on"}, false);
+	executeCommandArgv({"sudo", "bluetoothctl", "--timeout", "10", "scan", "on"}, false);
+	executeCommandArgv({"sudo", "bluetoothctl", "scan", "off"}, false);
+
+	// --- Filter exactly like BT Manager: skip paired, name fallbacks, drop junk ---
+	std::vector<BtDevice> found;
+	for (auto& d : btListDevices())
+	{
+		std::string info = btInfo(d.mac);
+		if (info.find("Paired: yes") != std::string::npos)
+			continue;
+
+		std::string name = d.name;
+		bool valid = true;
+		if (name.empty())
+			name = _("UNKNOWN");
+		if (btLooksLikeMac(name))
+		{
+			std::string icon = btField(info, "Icon");
+			if (icon == "input-gaming") name = "Game Controller";
+			else if (icon == "input-keyboard") name = "Keyboard";
+			else if (icon == "input-mouse") name = "Mouse";
+			else if (icon == "input-tablet") name = "Tablet/Pen";
+			else if (icon.compare(0, 6, "input-") == 0) name = "Input Device";
+			else valid = false;
+		}
+		if (name.find("rguments") != std::string::npos || name.find("not available") != std::string::npos)
+			valid = false;
+
+		if (valid)
+			found.push_back({d.mac, name});
+	}
+
+	if (found.empty())
+	{
+		mWindow->pushGui(new GuiMsgBox(mWindow, _("NO DEVICES FOUND"), _("OK")));
+		return;
+	}
+
+	auto s = new GuiSettings(mWindow, _("BLUETOOTH NEARBY"));
+	for (auto& d : found)
+	{
+		std::string mac = d.mac;
+		s->addEntry(d.name, true, [this, mac] { connectBluetoothDevice(mac); }, "");
+	}
+	s->addEntry(_("RESCAN"), true, [this] { scanBluetooth(); }, "");
+	mWindow->pushGui(s);
+}
+
+void GuiMenu::connectBluetoothDevice(const std::string& mac)
+{
+	if (!btValidMac(mac))
+		return;
+
+	std::string info = btInfo(mac);
+	std::string name = btField(info, "Alias");
+	if (name.empty())
+		name = _("DEVICE");
+	bool isAudio = btField(info, "Icon").compare(0, 5, "audio") == 0;
+
+	mWindow->renderLoadingScreen(_("CONNECTING TO") + " " + name + "...");
+
+	system("/usr/local/bin/bt_enable.sh check-pulse");
+	std::this_thread::sleep_for(std::chrono::milliseconds(500));
+	system("sudo systemctl stop bluetooth-icon-updater.service 2>/dev/null || true");
+
+	// --- Trust and Pairing ---
+	executeCommandArgv({"sudo", "bluetoothctl", "trust", mac}, false);
+	if (info.find("Paired: yes") == std::string::npos)
+		executeCommandArgv({"sudo", "bluetoothctl", "pair", mac}, false);
+	std::this_thread::sleep_for(std::chrono::milliseconds(500));
+
+	// --- Connection (3 attempts) ---
+	bool connected = false;
+	std::string connectCmd = "sudo bluetoothctl connect " + mac + " >/dev/null 2>&1"; // mac validated above
+	for (int attempt = 0; attempt < 3 && !connected; attempt++)
+	{
+		connected = (system(connectCmd.c_str()) == 0);
+		if (!connected)
+			std::this_thread::sleep_for(std::chrono::seconds(1));
+	}
+
+	if (isAudio)
+		system("/usr/local/bin/bt_enable.sh audio-fix");
+
+	// --- Wait for stable connection ---
+	std::this_thread::sleep_for(isAudio ? std::chrono::milliseconds(2000) : std::chrono::milliseconds(500));
+	bool stable = false;
+	if (connected)
+	{
+		stable = btInfo(mac).find("Connected: yes") != std::string::npos
+			|| !executeCommand("pactl --server=unix:/run/user/$(id -u ark)/pulse/native list short sinks 2>/dev/null | grep bluez_sink").empty();
+	}
+
+	system("sudo systemctl start bluetooth-icon-updater.service 2>/dev/null || true");
+
+	if (connected && stable)
+	{
+		if (mBtStatusText) mBtStatusText->setText(name);
+		mWindow->pushGui(new GuiMsgBox(mWindow, _("CONNECTED TO") + "\n" + name, _("OK")));
+	}
+	else
+	{
+		mWindow->pushGui(new GuiMsgBox(mWindow, _("UNABLE TO CONNECT TO") + "\n" + name + "\n" + _("ENSURE DEVICE IS IN PAIRING MODE"), _("OK")));
+	}
+}
+
+void GuiMenu::connectKnownDevice()
+{
+	if (!btCheckPower())
+		return;
+
+	auto known = btKnownDevices();
+	if (known.empty())
+	{
+		mWindow->pushGui(new GuiMsgBox(mWindow, _("NO KNOWN DEVICES"), _("OK")));
+		return;
+	}
+
+	auto s = new GuiSettings(mWindow, _("CONNECT KNOWN DEVICE"));
+	for (auto& d : known)
+	{
+		std::string mac = d.mac;
+		s->addEntry(d.name.empty() ? d.mac : d.name, true, [this, mac] { connectBluetoothDevice(mac); }, "");
+	}
+	mWindow->pushGui(s);
+}
+
+void GuiMenu::disconnectBluetoothDevice()
+{
+	if (!btCheckPower())
+		return;
+
+	std::vector<BtDevice> connectedDevs;
+	for (auto& d : btListDevices())
+		if (btInfo(d.mac).find("Connected: yes") != std::string::npos)
+			connectedDevs.push_back(d);
+
+	if (connectedDevs.empty())
+	{
+		mWindow->pushGui(new GuiMsgBox(mWindow, _("NOTHING IS CONNECTED"), _("OK")));
+		return;
+	}
+
+	auto s = new GuiSettings(mWindow, _("DISCONNECT DEVICE"));
+	for (auto& d : connectedDevs)
+	{
+		std::string mac = d.mac;
+		std::string name = d.name.empty() ? d.mac : d.name;
+		s->addEntry(name, true, [this, mac, name] {
+			mWindow->renderLoadingScreen(_("DISCONNECTING") + "...");
+			executeCommandArgv({"sudo", "timeout", "5", "bluetoothctl", "disconnect", mac}, false);
+			system("/usr/local/bin/bt_disable.sh audio-internal");
+
+			if (btInfo(mac).find("Connected: no") != std::string::npos)
+			{
+				BtDevice c = btConnectedDevice();
+				if (mBtStatusText) mBtStatusText->setText(c.mac.empty() ? _("NOT CONNECTED") : c.name);
+				mWindow->pushGui(new GuiMsgBox(mWindow, name + "\n" + _("DISCONNECTED"), _("OK")));
+			}
+			else
+				mWindow->pushGui(new GuiMsgBox(mWindow, _("UNABLE TO DISCONNECT") + "\n" + name, _("OK")));
+		}, "");
+	}
+	mWindow->pushGui(s);
+}
+
+void GuiMenu::forgetBluetoothDevice()
+{
+	if (!btCheckPower())
+		return;
+
+	auto known = btKnownDevices();
+	if (known.empty())
+	{
+		mWindow->pushGui(new GuiMsgBox(mWindow, _("NOTHING TO DELETE"), _("OK")));
+		return;
+	}
+
+	auto s = new GuiSettings(mWindow, _("FORGET DEVICE"));
+	for (auto& d : known)
+	{
+		std::string mac = d.mac;
+		s->addEntry(d.name.empty() ? d.mac : d.name, true, [this, mac] {
+			executeCommandArgv({"sudo", "bluetoothctl", "remove", mac}, false);
+			BtDevice c = btConnectedDevice();
+			if (mBtStatusText) mBtStatusText->setText(c.mac.empty() ? _("NOT CONNECTED") : c.name);
+			mWindow->pushGui(new GuiMsgBox(mWindow, _("DEVICE FORGOTTEN"), _("OK")));
+		}, "");
+	}
 	mWindow->pushGui(s);
 }
 

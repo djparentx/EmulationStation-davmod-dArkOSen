@@ -276,6 +276,7 @@ void Settings::setDefaults()
 	
 	mBoolMap["networkIcon"] = true;
 	mBoolMap["bluetoothIcon"] = true;
+	mBoolMap["ShowBluetooth"] = false;
 	mBoolMap["SshEnabled"] = true;
 	mBoolMap["BatteryPlusEnabled"] = false;
 	mBoolMap["SshOnBoot"] = true;

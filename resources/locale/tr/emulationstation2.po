@@ -5152,3 +5152,135 @@ msgstr "TİTREME"
 
 msgid "FOG"
 msgstr "SİS"
+
+#:
+msgid "BLUETOOTH SETTINGS"
+msgstr "BLUETOOTH AYARLARI"
+
+#:
+msgid "SHOW BLUETOOTH"
+msgstr "BLUETOOTH'U GÖSTER"
+
+#:
+msgid "BLUETOOTH DISABLED"
+msgstr "BLUETOOTH DEVRE DIŞI"
+
+#:
+msgid "ENABLE IT FIRST"
+msgstr "ÖNCE ETKİNLEŞTİRİN"
+
+#:
+msgid "CURRENT DEVICE"
+msgstr "GEÇERLİ CİHAZ"
+
+#:
+msgid "DEVICE MAC"
+msgstr "CİHAZ MAC"
+
+#:
+msgid "DEVICE TYPE"
+msgstr "CİHAZ TÜRÜ"
+
+#:
+msgid "BLUETOOTH ENABLED"
+msgstr "BLUETOOTH ETKİN"
+
+#:
+msgid "SCAN FOR DEVICES"
+msgstr "CİHAZLARI TARA"
+
+#:
+msgid "CONNECT KNOWN DEVICE"
+msgstr "BİLİNEN CİHAZA BAĞLAN"
+
+#:
+msgid "DISCONNECT DEVICE"
+msgstr "CİHAZIN BAĞLANTISINI KES"
+
+#:
+msgid "FORGET DEVICE"
+msgstr "CİHAZI UNUT"
+
+#:
+msgid "SCANNING FOR BLUETOOTH DEVICES"
+msgstr "BLUETOOTH CİHAZLARI TARANIYOR"
+
+#:
+msgid "UNKNOWN"
+msgstr "BİLİNMİYOR"
+
+#:
+msgid "NO DEVICES FOUND"
+msgstr "CİHAZ BULUNAMADI"
+
+#:
+msgid "BLUETOOTH NEARBY"
+msgstr "YAKINDAKİ BLUETOOTH"
+
+#:
+msgid "RESCAN"
+msgstr "YENİDEN TARA"
+
+#:
+msgid "DEVICE"
+msgstr "CİHAZ"
+
+#:
+msgid "UNABLE TO CONNECT TO"
+msgstr "BAĞLANILAMADI:"
+
+#:
+msgid "ENSURE DEVICE IS IN PAIRING MODE"
+msgstr "CİHAZIN EŞLEŞTİRME MODUNDA OLDUĞUNDAN EMİN OLUN"
+
+#:
+msgid "NO KNOWN DEVICES"
+msgstr "BİLİNEN CİHAZ YOK"
+
+#:
+msgid "NOTHING IS CONNECTED"
+msgstr "BAĞLI BİR ŞEY YOK"
+
+#:
+msgid "DISCONNECTING"
+msgstr "BAĞLANTI KESİLİYOR"
+
+#:
+msgid "DISCONNECTED"
+msgstr "BAĞLANTI KESİLDİ"
+
+#:
+msgid "UNABLE TO DISCONNECT"
+msgstr "BAĞLANTI KESİLEMEDİ"
+
+#:
+msgid "NOTHING TO DELETE"
+msgstr "SİLİNECEK BİR ŞEY YOK"
+
+#:
+msgid "DEVICE FORGOTTEN"
+msgstr "CİHAZ UNUTULDU"
+
+#:
+msgid "BLUETOOTH SCRIPTS NOT FOUND"
+msgstr "BLUETOOTH BETİKLERİ BULUNAMADI"
+
+#:
+msgid "INTERNET REQUIRED"
+msgstr "İNTERNET GEREKLİ"
+
+#:
+msgid "CONNECT TO A NETWORK TO INSTALL BLUETOOTH COMPONENTS"
+msgstr "BLUETOOTH BİLEŞENLERİNİ KURMAK İÇİN BİR AĞA BAĞLANIN"
+
+#:
+msgid "BLUETOOTH INSTALL FAILED"
+msgstr "BLUETOOTH KURULUMU BAŞARISIZ"
+
+#:
+msgid "BLUETOOTH INSTALLED"
+msgstr "BLUETOOTH KURULDU"
+
+#:
+msgid "REBOOT BEFORE USING BLUETOOTH"
+msgstr "BLUETOOTH'U KULLANMADAN ÖNCE YENİDEN BAŞLATIN"
