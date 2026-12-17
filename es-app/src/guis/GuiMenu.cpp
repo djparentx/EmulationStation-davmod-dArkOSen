@@ -1672,28 +1672,20 @@ void GuiMenu::openBluetoothSettings()
 	// --- Bluetooth Enabled toggle ---
 	auto btSwitch = std::make_shared<SwitchComponent>(mWindow);
 	btSwitch->setState(btOn);
-	btSwitch->setOnChangedCallback([this, s, btSwitch, btOn] {
-		bool nowOn = btSwitch->getState();
-		mWindow->renderLoadingScreen(_("PLEASE WAIT..."));
-		system(nowOn ? "/usr/local/bin/bt_enable.sh" : "/usr/local/bin/bt_disable.sh");
-		if (nowOn != btOn)
-			s->setVariable("reopenBluetooth", true);
+	btSwitch->setOnChangedCallback([btSwitch] {
+		std::string cmd = btSwitch->getState()
+			? "sudo /usr/local/bin/bt_enable.sh"
+			: "sudo /usr/local/bin/bt_disable.sh";
+		int rc = system((cmd + " >> /home/ark/.config/bt_settings.log 2>&1").c_str());
+		btLog(cmd + " rc=" + std::to_string(rc));
 	});
 	s->addWithLabel(_("BLUETOOTH ENABLED"), btSwitch);
 
-	// --- Actions (only when Bluetooth is on) ---
-	if (btOn)
-	{
-		s->addEntry(_("SCAN FOR DEVICES"), true, [this] { scanBluetooth(); }, "");
-		s->addEntry(_("CONNECT KNOWN DEVICE"), true, [this] { connectKnownDevice(); }, "");
-		s->addEntry(_("DISCONNECT DEVICE"), true, [this] { disconnectBluetoothDevice(); }, "");
-		s->addEntry(_("FORGET DEVICE"), true, [this] { forgetBluetoothDevice(); }, "");
-	}
-
-	s->onFinalize([s, this] {
-		if (s->getVariable("reopenBluetooth"))
-			openBluetoothSettings();
-	});
+	// --- Actions (always visible, each checks the power state itself) ---
+	s->addEntry(_("SCAN FOR DEVICES"), true, [this] { scanBluetooth(); }, "");
+	s->addEntry(_("CONNECT KNOWN DEVICE"), true, [this] { connectKnownDevice(); }, "");
+	s->addEntry(_("DISCONNECT DEVICE"), true, [this] { disconnectBluetoothDevice(); }, "");
+	s->addEntry(_("FORGET DEVICE"), true, [this] { forgetBluetoothDevice(); }, "");
 
 	mWindow->pushGui(s);
 }
