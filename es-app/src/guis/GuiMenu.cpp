@@ -1694,12 +1694,10 @@ void GuiMenu::openBluetoothSettings()
 	s->addEntry(_("DISCONNECT DEVICE"), true, [this] { disconnectBluetoothDevice(); }, "");
 	s->addEntry(_("FORGET DEVICE"), true, [this] { forgetBluetoothDevice(); }, "");
 
-	// On leaving: reopen ES audio and window, same calls and order as the old BLUETOOTH MANAGER entry
+	// On leaving: reopen ES audio, same audio calls and order as the old BLUETOOTH MANAGER entry
 	s->onFinalize([this] {
 		AudioManager::getInstance()->deinit();
 		VolumeControl::getInstance()->deinit();
-		mWindow->deinit(true);
-		mWindow->init(true);
 		VolumeControl::getInstance()->init();
 		AudioManager::getInstance()->init();
 		if (Settings::getInstance()->getBool("audio.bgmusic"))
