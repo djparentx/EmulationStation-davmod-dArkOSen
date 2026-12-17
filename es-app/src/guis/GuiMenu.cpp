@@ -72,7 +72,7 @@ GuiMenu::GuiMenu(Window* window, bool animate) : GuiComponent(window), mMenu(win
 
 		addEntry(_("NETWORK SETTINGS"), true, [this] { openNetworkSettings(); }, "iconNetwork");
 		if (Settings::getInstance()->getBool("ShowBluetooth"))
-			addEntry(_("BLUETOOTH SETTINGS"), true, [this] { openBluetoothSettings(); }, "iconBluetooth");
+			addEntry(_("BLUETOOTH SETTINGS"), true, [this] { openBluetoothSettings(); }, "iconNetwork");
 	}
 	
 	addEntry(_("SOUND SETTINGS"), true, [this] { openSoundSettings(); }, "iconSound");
@@ -327,10 +327,16 @@ static std::string btStripAnsi(const std::string& in)
 	std::string out;
 	for (size_t i = 0; i < in.size(); i++)
 	{
-		if (in[i] == '\033')
+		// same as sed 's/\x1b\[[0-9;]*m//g': only color codes are removed
+		if (in[i] == '\033' && i + 1 < in.size() && in[i + 1] == '[')
 		{
-			while (i < in.size() && in[i] != 'm') i++;
-			continue;
+			size_t j = i + 2;
+			while (j < in.size() && (isdigit((unsigned char)in[j]) || in[j] == ';')) j++;
+			if (j < in.size() && in[j] == 'm')
+			{
+				i = j;
+				continue;
+			}
 		}
 		out += in[i];
 	}
@@ -422,15 +428,33 @@ static BtDevice btConnectedDevice()
 	return BtDevice();
 }
 
-// Same three checks as Get_Power_Status
+static void btLog(const std::string& msg)
+{
+	std::ofstream f("/home/ark/.config/bt_settings.log", std::ios::app);
+	if (f) f << msg << "\n";
+}
+
+// Real adapter check: the same three tests as Get_Power_Status
+static bool btRealPowered()
+{
+	bool blocked = executeCommand("rfkill list bluetooth 2>/dev/null | grep -c 'Soft blocked: yes'") != "0";
+	bool svc = executeCommand("systemctl is-active bluetooth 2>/dev/null") == "active";
+	bool powered = btStripAnsi(executeCommand("echo show | sudo timeout 5 bluetoothctl 2>/dev/null")).find("Powered: yes") != std::string::npos;
+	btLog(std::string("real check: blocked=") + (blocked ? "yes" : "no") + " service_active=" + (svc ? "yes" : "no") + " powered=" + (powered ? "yes" : "no"));
+	return !blocked && svc && powered;
+}
+
+// Same order as the old BT Manager main menu: state file first, real check if it is missing
 static bool btIsPowered()
 {
-	if (executeCommand("rfkill list bluetooth 2>/dev/null | grep -c 'Soft blocked: yes'") != "0")
-		return false;
-	if (executeCommand("systemctl is-active bluetooth 2>/dev/null") != "active")
-		return false;
-	std::string show = btStripAnsi(executeCommandArgv({"sudo", "timeout", "3", "bluetoothctl", "show"}, false));
-	return show.find("Powered: yes") != std::string::npos;
+	std::string state = executeCommand("cat /tmp/bt_manager_state 2>/dev/null");
+	if (state == "ON" || state == "OFF")
+	{
+		btLog("state file: " + state);
+		return state == "ON";
+	}
+	btLog("state file: missing");
+	return btRealPowered();
 }
 
 // Check current LED color: gpio77 value 1 = red, 0 = blue/green
