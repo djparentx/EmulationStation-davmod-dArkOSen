@@ -1805,21 +1805,13 @@ void GuiMenu::connectBluetoothDevice(const std::string& mac)
 
 	system("sudo systemctl start bluetooth-icon-updater.service 2>/dev/null || true");
 
-	if (isAudio)
+	if (connected && stable)
 	{
-		// Wait (max 10s) until audio-fix or bt-sink-switch has routed ALSA to Pulse, then reset ES audio once
-		bool pulse = false;
-		for (int i = 0; i < 20 && !pulse; i++)
+		if (mBtStatusText) mBtStatusText->setText(name);
+		// One-time reset of ES audio, 1s after the connect is confirmed
+		if (isAudio)
 		{
-			std::ifstream f("/home/ark/.asoundrc");
-			std::stringstream conf;
-			conf << f.rdbuf();
-			pulse = conf.str().find("type pulse") != std::string::npos;
-			if (!pulse)
-				std::this_thread::sleep_for(std::chrono::milliseconds(500));
-		}
-		if (pulse)
-		{
+			std::this_thread::sleep_for(std::chrono::seconds(1));
 			AudioManager::getInstance()->deinit();
 			VolumeControl::getInstance()->deinit();
 			VolumeControl::getInstance()->init();
@@ -1827,11 +1819,6 @@ void GuiMenu::connectBluetoothDevice(const std::string& mac)
 			if (Settings::getInstance()->getBool("audio.bgmusic"))
 				AudioManager::getInstance()->playRandomMusic();
 		}
-	}
-
-	if (connected && stable)
-	{
-		if (mBtStatusText) mBtStatusText->setText(name);
 		mWindow->pushGui(new GuiMsgBox(mWindow, _("CONNECTED TO") + "\n" + name, _("OK")));
 	}
 	else
