@@ -1592,7 +1592,10 @@ void GuiMenu::openNetworkSettings()
 			}
 
 			Settings::getInstance()->setBool("ShowBluetooth", true);
+			Settings::getInstance()->setString("AudioCard", "hw:0"); // bt_install.sh pins it; keep ES from overwriting
 			Settings::getInstance()->saveFile();
+			VolumeControl::getInstance()->deinit();
+			VolumeControl::getInstance()->init();
 			s->setVariable("reloadGuiMenu", true);
 			mWindow->pushGui(new GuiMsgBox(mWindow, _("BLUETOOTH INSTALLED") + "\n" + _("REBOOT BEFORE USING BLUETOOTH"), _("OK")));
 		}
@@ -1601,7 +1604,10 @@ void GuiMenu::openNetworkSettings()
 			mWindow->renderLoadingScreen(_("PLEASE WAIT..."));
 			system("/usr/local/bin/bt_uninstall.sh > /home/ark/.config/bt_uninstall.log 2>&1");
 			Settings::getInstance()->setBool("ShowBluetooth", false);
+			Settings::getInstance()->setString("AudioCard", "default"); // bt_uninstall.sh removes the hw:0 pin
 			Settings::getInstance()->saveFile();
+			VolumeControl::getInstance()->deinit();
+			VolumeControl::getInstance()->init();
 			s->setVariable("reloadGuiMenu", true);
 		}
 	});
@@ -1799,11 +1805,20 @@ void GuiMenu::connectBluetoothDevice(const std::string& mac)
 
 	system("sudo systemctl start bluetooth-icon-updater.service 2>/dev/null || true");
 
-	if (connected && stable)
+	if (isAudio)
 	{
-		if (mBtStatusText) mBtStatusText->setText(name);
-		// One-time reset of ES audio so it reopens through the new .asoundrc (audio-fix has finished)
-		if (isAudio)
+		// Wait (max 10s) until audio-fix or bt-sink-switch has routed ALSA to Pulse, then reset ES audio once
+		bool pulse = false;
+		for (int i = 0; i < 20 && !pulse; i++)
+		{
+			std::ifstream f("/home/ark/.asoundrc");
+			std::stringstream conf;
+			conf << f.rdbuf();
+			pulse = conf.str().find("type pulse") != std::string::npos;
+			if (!pulse)
+				std::this_thread::sleep_for(std::chrono::milliseconds(500));
+		}
+		if (pulse)
 		{
 			AudioManager::getInstance()->deinit();
 			VolumeControl::getInstance()->deinit();
@@ -1812,6 +1827,11 @@ void GuiMenu::connectBluetoothDevice(const std::string& mac)
 			if (Settings::getInstance()->getBool("audio.bgmusic"))
 				AudioManager::getInstance()->playRandomMusic();
 		}
+	}
+
+	if (connected && stable)
+	{
+		if (mBtStatusText) mBtStatusText->setText(name);
 		mWindow->pushGui(new GuiMsgBox(mWindow, _("CONNECTED TO") + "\n" + name, _("OK")));
 	}
 	else
