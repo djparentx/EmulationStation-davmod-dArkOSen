@@ -1686,7 +1686,13 @@ void GuiMenu::openBluetoothSettings()
 			? "/usr/local/bin/bt_enable.sh"
 			: "/usr/local/bin/bt_disable.sh";
 		system(cmd.c_str());
-		if (!btSwitch->getState())
+		if (btSwitch->getState())
+		{
+			// Enable_BT writes the Pulse .asoundrc once pulseaudio answers; reopen ES audio only if it did
+			if (executeCommand("grep -s 'type pulse' /home/ark/.asoundrc").find("pulse") == std::string::npos)
+				return;
+		}
+		else
 		{
 			// Disable_BT stops pulseaudio in the background; reopen ES audio once it is gone
 			for (int i = 0; i < 32; i++)
@@ -1696,14 +1702,14 @@ void GuiMenu::openBluetoothSettings()
 					break;
 				std::this_thread::sleep_for(std::chrono::milliseconds(500));
 			}
-			AudioManager::getInstance()->deinit();
-			VolumeControl::getInstance()->deinit();
-			snd_config_update_free_global(); // drop ALSA's cached .asoundrc so the reopen reads the direct config
-			VolumeControl::getInstance()->init();
-			AudioManager::getInstance()->init();
-			if (Settings::getInstance()->getBool("audio.bgmusic"))
-				AudioManager::getInstance()->playRandomMusic();
 		}
+		AudioManager::getInstance()->deinit();
+		VolumeControl::getInstance()->deinit();
+		snd_config_update_free_global(); // drop ALSA's cached .asoundrc so the reopen reads the new config
+		VolumeControl::getInstance()->init();
+		AudioManager::getInstance()->init();
+		if (Settings::getInstance()->getBool("audio.bgmusic"))
+			AudioManager::getInstance()->playRandomMusic();
 	});
 	s->addWithLabel(_("BLUETOOTH ENABLED"), btSwitch);
 
