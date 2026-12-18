@@ -3237,7 +3237,3 @@ msgstr "Η ΕΓΚΑΤΑΣΤΑΣΗ BLUETOOTH ΑΠΕΤΥΧΕ"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "ΤΟ BLUETOOTH ΕΓΚΑΤΑΣΤΑΘΗΚΕ"
-
-#:
-msgid "REBOOT BEFORE USING BLUETOOTH"
-msgstr "ΕΠΑΝΕΚΚΙΝΗΣΤΕ ΠΡΙΝ ΧΡΗΣΙΜΟΠΟΙΗΣΕΤΕ ΤΟ BLUETOOTH"

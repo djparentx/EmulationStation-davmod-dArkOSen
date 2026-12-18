@@ -2553,7 +2553,3 @@ msgstr "블루투스 설치에 실패했습니다"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "블루투스가 설치되었습니다"
-
-#:
-msgid "REBOOT BEFORE USING BLUETOOTH"
-msgstr "블루투스를 사용하기 전에 재부팅하세요"

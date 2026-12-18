@@ -343,25 +343,14 @@ static std::string btStripAnsi(const std::string& in)
 	return out;
 }
 
-// "AA:BB:CC:DD:EE:FF" only; used before any MAC goes into a shell string
-static bool btValidMac(const std::string& mac)
-{
-	if (mac.size() != 17) return false;
-	for (size_t i = 0; i < 17; i++)
-	{
-		if (i % 3 == 2) { if (mac[i] != ':') return false; }
-		else if (!isxdigit((unsigned char)mac[i])) return false;
-	}
-	return true;
-}
-
-// Name that is just a MAC address (':' or '-' separated)
-static bool btLooksLikeMac(const std::string& s)
+// "AA:BB:CC:DD:EE:FF". Strict form is checked before any MAC goes into a shell string;
+// allowDash also accepts '-' separators (device names that are just a MAC)
+static bool btIsMac(const std::string& s, bool allowDash = false)
 {
 	if (s.size() != 17) return false;
 	for (size_t i = 0; i < 17; i++)
 	{
-		if (i % 3 == 2) { if (s[i] != ':' && s[i] != '-') return false; }
+		if (i % 3 == 2) { if (s[i] != ':' && !(allowDash && s[i] == '-')) return false; }
 		else if (!isxdigit((unsigned char)s[i])) return false;
 	}
 	return true;
@@ -397,7 +386,7 @@ static std::vector<BtDevice> btListDevices()
 		if (line.compare(0, 7, "Device ") != 0) continue;
 		std::string rest = line.substr(7);
 		std::string mac = rest.substr(0, rest.find(' '));
-		if (!btValidMac(mac)) continue;
+		if (!btIsMac(mac)) continue;
 		std::string name = (rest.size() > 18) ? Utils::String::trim(rest.substr(18)) : "";
 		devs.push_back({mac, name});
 	}
@@ -419,13 +408,26 @@ static std::vector<BtDevice> btKnownDevices()
 	return known;
 }
 
+// Connected devices, one info call each (BlueZ 5.82 has no "devices Connected")
+static std::vector<BtDevice> btConnectedDevices(bool firstOnly = false)
+{
+	std::vector<BtDevice> devs;
+	for (auto& d : btListDevices())
+	{
+		if (btInfo(d.mac).find("Connected: yes") == std::string::npos)
+			continue;
+		devs.push_back(d);
+		if (firstOnly)
+			break;
+	}
+	return devs;
+}
+
 // First connected device, or an empty BtDevice
 static BtDevice btConnectedDevice()
 {
-	for (auto& d : btListDevices())
-		if (btInfo(d.mac).find("Connected: yes") != std::string::npos)
-			return d;
-	return BtDevice();
+	auto devs = btConnectedDevices(true);
+	return devs.empty() ? BtDevice() : devs[0];
 }
 
 // Real adapter check: the same three tests as Get_Power_Status
@@ -448,6 +450,23 @@ static bool btIsPowered()
 	if (state.find("OFF") != std::string::npos)
 		return false;
 	return btRealPowered();
+}
+
+static bool btAsoundIsPulse()
+{
+	return executeCommand("grep -s 'type pulse' /home/ark/.asoundrc").find("pulse") != std::string::npos;
+}
+
+// Reopen ES audio on the current .asoundrc (ALSA caches it per process, so drop the cache first)
+static void btReopenAudio()
+{
+	AudioManager::getInstance()->deinit();
+	VolumeControl::getInstance()->deinit();
+	snd_config_update_free_global();
+	VolumeControl::getInstance()->init();
+	AudioManager::getInstance()->init();
+	if (Settings::getInstance()->getBool("audio.bgmusic"))
+		AudioManager::getInstance()->playRandomMusic();
 }
 
 // Check current LED color: gpio77 value 1 = red, 0 = blue/green
@@ -1594,10 +1613,10 @@ void GuiMenu::openNetworkSettings()
 			Settings::getInstance()->setBool("ShowBluetooth", true);
 			Settings::getInstance()->setString("AudioCard", "hw:0"); // bt_install.sh pins it; keep ES from overwriting
 			Settings::getInstance()->saveFile();
-			VolumeControl::getInstance()->deinit();
-			VolumeControl::getInstance()->init();
+			system("/usr/local/bin/reset-alsa.sh"); // same as boot: Pulse .asoundrc while BT is on
+			btReopenAudio(); // also picks up the AudioCard change
 			s->setVariable("reloadGuiMenu", true);
-			mWindow->pushGui(new GuiMsgBox(mWindow, _("BLUETOOTH INSTALLED") + "\n" + _("REBOOT BEFORE USING BLUETOOTH"), _("OK")));
+			mWindow->pushGui(new GuiMsgBox(mWindow, _("BLUETOOTH INSTALLED"), _("OK")));
 		}
 		else
 		{
@@ -1606,8 +1625,7 @@ void GuiMenu::openNetworkSettings()
 			Settings::getInstance()->setBool("ShowBluetooth", false);
 			Settings::getInstance()->setString("AudioCard", "default"); // bt_uninstall.sh removes the hw:0 pin
 			Settings::getInstance()->saveFile();
-			VolumeControl::getInstance()->deinit();
-			VolumeControl::getInstance()->init();
+			btReopenAudio(); // pulseaudio is gone and .asoundrc is direct again
 			s->setVariable("reloadGuiMenu", true);
 		}
 	});
@@ -1689,27 +1707,20 @@ void GuiMenu::openBluetoothSettings()
 		if (btSwitch->getState())
 		{
 			// Enable_BT writes the Pulse .asoundrc once pulseaudio answers; reopen ES audio only if it did
-			if (executeCommand("grep -s 'type pulse' /home/ark/.asoundrc").find("pulse") == std::string::npos)
-				return;
+			if (btAsoundIsPulse())
+				btReopenAudio();
+			return;
 		}
-		else
+
+		// Disable_BT stops pulseaudio in the background; reopen ES audio once it is gone
+		for (int i = 0; i < 32; i++)
 		{
-			// Disable_BT stops pulseaudio in the background; reopen ES audio once it is gone
-			for (int i = 0; i < 32; i++)
-			{
-				std::string pa = executeCommand("systemctl is-active pulseaudio");
-				if (pa.find("inactive") != std::string::npos || pa.find("failed") != std::string::npos)
-					break;
-				std::this_thread::sleep_for(std::chrono::milliseconds(500));
-			}
+			std::string pa = executeCommand("systemctl is-active pulseaudio");
+			if (pa.find("inactive") != std::string::npos || pa.find("failed") != std::string::npos)
+				break;
+			std::this_thread::sleep_for(std::chrono::milliseconds(500));
 		}
-		AudioManager::getInstance()->deinit();
-		VolumeControl::getInstance()->deinit();
-		snd_config_update_free_global(); // drop ALSA's cached .asoundrc so the reopen reads the new config
-		VolumeControl::getInstance()->init();
-		AudioManager::getInstance()->init();
-		if (Settings::getInstance()->getBool("audio.bgmusic"))
-			AudioManager::getInstance()->playRandomMusic();
+		btReopenAudio();
 	});
 	s->addWithLabel(_("BLUETOOTH ENABLED"), btSwitch);
 
@@ -1749,7 +1760,7 @@ void GuiMenu::scanBluetooth()
 		bool valid = true;
 		if (name.empty())
 			name = _("UNKNOWN");
-		if (btLooksLikeMac(name))
+		if (btIsMac(name, true))
 		{
 			std::string icon = btField(info, "Icon");
 			if (icon == "input-gaming") name = "Game Controller";
@@ -1784,7 +1795,7 @@ void GuiMenu::scanBluetooth()
 
 void GuiMenu::connectBluetoothDevice(const std::string& mac)
 {
-	if (!btValidMac(mac))
+	if (!btIsMac(mac))
 		return;
 
 	std::string info = btInfo(mac);
@@ -1866,10 +1877,7 @@ void GuiMenu::disconnectBluetoothDevice()
 	if (!btCheckPower())
 		return;
 
-	std::vector<BtDevice> connectedDevs;
-	for (auto& d : btListDevices())
-		if (btInfo(d.mac).find("Connected: yes") != std::string::npos)
-			connectedDevs.push_back(d);
+	auto connectedDevs = btConnectedDevices();
 
 	if (connectedDevs.empty())
 	{

@@ -2763,7 +2763,3 @@ msgstr "CÀI ĐẶT BLUETOOTH THẤT BẠI"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "ĐÃ CÀI ĐẶT BLUETOOTH"
-
-#:
-msgid "REBOOT BEFORE USING BLUETOOTH"
-msgstr "HÃY KHỞI ĐỘNG LẠI TRƯỚC KHI DÙNG BLUETOOTH"

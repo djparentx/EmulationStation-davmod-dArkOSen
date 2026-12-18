@@ -4528,7 +4528,3 @@ msgstr "НЕ ВДАЛОСЯ ВСТАНОВИТИ BLUETOOTH"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "BLUETOOTH ВСТАНОВЛЕНО"
-
-#:
-msgid "REBOOT BEFORE USING BLUETOOTH"
-msgstr "ПЕРЕЗАВАНТАЖТЕ ПЕРЕД ВИКОРИСТАННЯМ BLUETOOTH"
