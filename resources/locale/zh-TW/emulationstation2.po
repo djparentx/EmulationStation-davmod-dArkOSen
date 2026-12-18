@@ -4453,7 +4453,3 @@ msgstr "藍牙安裝失敗"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "藍牙已安裝"
-
-#:
-msgid "REBOOT BEFORE USING BLUETOOTH"
-msgstr "使用藍牙前請重新啟動"

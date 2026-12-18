@@ -4455,7 +4455,3 @@ msgstr "НЕ УДАЛОСЬ УСТАНОВИТЬ BLUETOOTH"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "BLUETOOTH УСТАНОВЛЕН"
-
-#:
-msgid "REBOOT BEFORE USING BLUETOOTH"
-msgstr "ПЕРЕЗАГРУЗИТЕ ПЕРЕД ИСПОЛЬЗОВАНИЕМ BLUETOOTH"

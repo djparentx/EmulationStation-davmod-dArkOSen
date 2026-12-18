@@ -2298,7 +2298,3 @@ msgstr "Bluetoothのインストールに失敗しました"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "Bluetoothをインストールしました"
-
-#:
-msgid "REBOOT BEFORE USING BLUETOOTH"
-msgstr "Bluetoothを使う前に再起動してください"
