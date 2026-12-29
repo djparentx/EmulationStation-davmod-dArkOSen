@@ -220,61 +220,6 @@ static std::string executeCommandArgv(const std::vector<std::string>& args, bool
 	return Utils::String::trim(result);
 }
 
-static const std::string DEADZONE_STATE_FILE = "/home/ark/.deadzone_adc_value";
-
-// Read current joystick deadzone (decimal ADC value). Uses the state file if
-// present; otherwise falls back to the dts and writes the state file so the
-// next read doesn't need the fallback.
-static std::string getDeadzoneDecimal()
-{
-	std::string val = executeCommand("cat " + DEADZONE_STATE_FILE + " 2>/dev/null");
-	while (!val.empty() && (val.back() == '\n' || val.back() == '\r'))
-		val.pop_back();
-	if (!val.empty())
-		return val;
-
-	executeCommand(
-		"for f in /boot/*linux.dtb; do "
-		"sudo dtc -I dtb -O dts -o \"${f%.dtb}.dts\" \"$f\"; "
-		"done");
-
-	std::string hex = executeCommand(
-		"grep -m1 -E '^[[:space:]]*button-adc-deadzone[[:space:]]*=' "
-		"$(find /boot -maxdepth 1 -name '*.dts') 2>/dev/null | "
-		"sed -E 's/.*<([0-9A-Fa-fx]+)>.*/\\1/'");
-
-	executeCommand("sudo rm -f /boot/*linux.dts");
-
-	int dec = 0;
-	if (!hex.empty())
-		dec = (int)strtol(hex.c_str(), nullptr, 16);
-
-	val = std::to_string(dec);
-	executeCommand("echo " + val + " > " + DEADZONE_STATE_FILE);
-	return val;
-}
-
-// Apply a new deadzone across every *.dts in /boot, recompile each to .dtb,
-// and persist the decimal value to the state file.
-static void setDeadzoneValue(const std::string& hexVal, const std::string& decVal)
-{
-	executeCommand(
-		"for f in /boot/*linux.dtb; do "
-		"sudo dtc -I dtb -O dts -o \"${f%.dtb}.dts\" \"$f\"; "
-		"done");
-
-	executeCommand(
-		"for dts in $(find /boot -type f -name '*.dts'); do "
-		"grep -q 'button-adc-deadzone' \"$dts\" && "
-		"sudo sed -i -E \"s/^([[:space:]]*button-adc-deadzone[[:space:]]*=[[:space:]]*<)[^>]+(>;)$/\\1" + hexVal + "\\2/\" \"$dts\" && "
-		"sudo dtc -I dts -O dtb -o \"${dts%.dts}.dtb\" \"$dts\"; "
-		"done");
-
-	executeCommand("sudo rm -f /boot/*linux.dts");
-
-	executeCommand("echo " + decVal + " > " + DEADZONE_STATE_FILE);
-}
-
 static const std::string FILEMGR_SCRIPT = "/opt/system/File Manager.sh";
 static const std::string FILES351_SCRIPT = "/opt/system/351Files.sh";
 
@@ -4783,42 +4728,15 @@ void GuiMenu::openOtherSettings()
 	});
 	s->addWithLabel(_("ROOT FILE ACCESS"), rootFileAccessSwitch);
 
-	// joystick deadzone
-	struct DeadzoneOption { std::string label; std::string hex; std::string dec; };
-	static const std::vector<DeadzoneOption> deadzoneOptions = {
-		{ "64 (stock)",       "0x040", "64"  },
-		{ "128",              "0x080", "128" },
-		{ "256",              "0x100", "256" },
-		{ "384 (recommended)","0x180", "384" },
-		{ "512",              "0x200", "512" },
-		{ "768 (extreme)",    "0x300", "768" }
-	};
-
-	std::string currentDeadzone = getDeadzoneDecimal();
-
-	std::string currentDeadzoneHex;
-	for (auto it = deadzoneOptions.cbegin(); it != deadzoneOptions.cend(); it++)
-		if (it->dec == currentDeadzone) { currentDeadzoneHex = it->hex; break; }
-
-	auto deadzone = std::make_shared< OptionListComponent<std::string> >(mWindow, _("JOYSTICK DEADZONE"), false);
-	for (auto it = deadzoneOptions.cbegin(); it != deadzoneOptions.cend(); it++)
-		deadzone->add(_(it->label.c_str()), it->hex, it->dec == currentDeadzone);
-
-	s->addWithLabel(_("JOYSTICK DEADZONE"), deadzone);
-	s->addSaveFunc([this, deadzone, currentDeadzoneHex] {
-		std::string selectedHex = deadzone->getSelected();
-		if (selectedHex == currentDeadzoneHex)
-			return;
-
-		for (auto it = deadzoneOptions.cbegin(); it != deadzoneOptions.cend(); it++)
-		{
-			if (it->hex == selectedHex)
-			{
-				setDeadzoneValue(it->hex, it->dec);
-				mWindow->pushGui(new GuiMsgBox(mWindow, _("DEADZONE CHANGED") + "\n" + _("REBOOT REQUIRED FOR FULL EFFECT"), _("OK")));
-				break;
-			}
-		}
+	// joystick calibration (DavCal)
+	s->addEntry(_("CALIBRATE JOYSTICKS"), true, [this] {
+		AudioManager::getInstance()->deinit();
+		VolumeControl::getInstance()->deinit();
+		mWindow->deinit(true);
+		::system("sudo /usr/local/bin/davcal > /dev/null 2>&1");
+		mWindow->init(true);
+		VolumeControl::getInstance()->init();
+		AudioManager::getInstance()->init();
 	});
 
 	// power saver

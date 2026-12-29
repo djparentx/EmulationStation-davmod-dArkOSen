@@ -1511,11 +1511,8 @@ msgstr "BatteryPlus設定"
 msgid "BATTERYPLUS ENABLED"
 msgstr "BatteryPlus有効"
 
-msgid "JOYSTICK DEADZONE"
-msgstr "ジョイスティック不感帯"
-
-msgid "DEADZONE CHANGED"
-msgstr "不感帯変更"
+msgid "CALIBRATE JOYSTICKS"
+msgstr "ジョイスティックのキャリブレーション"
 
 msgid "LED COLOR"
 msgstr "LED色"

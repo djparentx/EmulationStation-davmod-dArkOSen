@@ -2133,11 +2133,8 @@ msgstr "ΡΥΘΜΊΣΕΙΣ BATTERYPLUS"
 msgid "BATTERYPLUS ENABLED"
 msgstr "BATTERYPLUS ΕΝΕΡΓΌ"
 
-msgid "JOYSTICK DEADZONE"
-msgstr "ΝΕΚΡΉ ΖΏΝΗ JOYSTICK"
-
-msgid "DEADZONE CHANGED"
-msgstr "ΝΕΚΡΉ ΖΏΝΗ ΆΛΛΑΞΕ"
+msgid "CALIBRATE JOYSTICKS"
+msgstr "ΒΑΘΜΟΝΟΜΗΣΗ JOYSTICK"
 
 msgid "LED COLOR"
 msgstr "ΧΡΏΜΑ LED"

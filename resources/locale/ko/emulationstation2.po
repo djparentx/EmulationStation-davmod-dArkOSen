@@ -1867,11 +1867,8 @@ msgstr "BatteryPlus 설정"
 msgid "BATTERYPLUS ENABLED"
 msgstr "BatteryPlus 활성화"
 
-msgid "JOYSTICK DEADZONE"
-msgstr "조이스틱 데드존"
-
-msgid "DEADZONE CHANGED"
-msgstr "데드존 변경됨"
+msgid "CALIBRATE JOYSTICKS"
+msgstr "조이스틱 보정"
 
 msgid "LED COLOR"
 msgstr "LED 색상"

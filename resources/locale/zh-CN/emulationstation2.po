@@ -3646,11 +3646,8 @@ msgstr "BatteryPlus设置"
 msgid "BATTERYPLUS ENABLED"
 msgstr "BatteryPlus已启用"
 
-msgid "JOYSTICK DEADZONE"
-msgstr "摇杆死区"
-
-msgid "DEADZONE CHANGED"
-msgstr "死区已更改"
+msgid "CALIBRATE JOYSTICKS"
+msgstr "校准摇杆"
 
 msgid "LED COLOR"
 msgstr "LED颜色"

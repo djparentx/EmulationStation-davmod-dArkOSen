@@ -3772,11 +3772,8 @@ msgstr "НАЛАШТУВАННЯ BATTERYPLUS"
 msgid "BATTERYPLUS ENABLED"
 msgstr "BATTERYPLUS УВІМКНЕНО"
 
-msgid "JOYSTICK DEADZONE"
-msgstr "МЕРТВА ЗОНА ДЖОЙСТИКА"
-
-msgid "DEADZONE CHANGED"
-msgstr "ЗОНУ ЗМІНЕНО"
+msgid "CALIBRATE JOYSTICKS"
+msgstr "КАЛІБРУВАННЯ ДЖОЙСТИКІВ"
 
 msgid "LED COLOR"
 msgstr "КОЛІР LED"

@@ -1729,11 +1729,8 @@ msgstr "CÀI ĐẶT BATTERYPLUS"
 msgid "BATTERYPLUS ENABLED"
 msgstr "BATTERYPLUS ĐÃ BẬT"
 
-msgid "JOYSTICK DEADZONE"
-msgstr "VÙNG CHẾT JOYSTICK"
-
-msgid "DEADZONE CHANGED"
-msgstr "VÙNG CHẾT ĐÃ THAY ĐỔI"
+msgid "CALIBRATE JOYSTICKS"
+msgstr "HIỆU CHỈNH JOYSTICK"
 
 msgid "LED COLOR"
 msgstr "MÀU LED"
