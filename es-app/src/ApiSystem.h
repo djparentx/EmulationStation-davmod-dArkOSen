@@ -56,7 +56,11 @@ public:
 	void	setNightFilter(bool enabled, int start, int end, int tone);
 	void	previewNightTone(int tone);
 	void	endNightPreview();
-	struct VideoSettings { bool enabled; int brightness; float gamma; int tone; };
+	struct PictureSettings { int blackLevel = 50; int contrast = 50; int saturation = 50; int hue = 50; };
+	PictureSettings getPicture();
+	void	setPicture(const PictureSettings& p);
+	void	applyPicture(const PictureSettings& p);
+	struct VideoSettings { bool enabled; int brightness; float gamma; int tone; PictureSettings picture; };
 	VideoSettings getVideoSettings();
 	void	setVideoSettings(const VideoSettings& v);
 	void	previewVideoSettings(int brightness, float gamma, int tone);

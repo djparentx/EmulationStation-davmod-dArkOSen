@@ -494,6 +494,43 @@ static std::string getCurrentWifiSSID()
     return "";
 }
 
+// Adds the picture sliders (applied live) and returns a getter for their current values
+static std::function<ApiSystem::PictureSettings()> addPictureSliders(Window* window, GuiSettings* s, const ApiSystem::PictureSettings& p)
+{
+	auto addSlider = [window, s](const std::string& label, float min, float max, float step, int value)
+	{
+		auto slider = std::make_shared<SliderComponent>(window, min, max, step);
+		slider->setValue((float)value);
+		s->addWithLabel(label, slider);
+		return slider;
+	};
+	auto blackLevel = addSlider(_("BLACK LEVEL"), 1.f, 100.f, 1.f, p.blackLevel);
+	auto contrast   = addSlider(_("CONTRAST"), 20.f, 100.f, 1.f, p.contrast);
+	auto saturation = addSlider(_("SATURATION"), 1.f, 100.f, 1.f, p.saturation);
+	auto hue        = addSlider(_("HUE"), 5.f, 95.f, 5.f, p.hue);
+
+	// raw pointers: sliders outlive their callbacks
+	SliderComponent* b = blackLevel.get();
+	SliderComponent* c = contrast.get();
+	SliderComponent* t = saturation.get();
+	SliderComponent* h = hue.get();
+	auto read = [b, c, t, h]
+	{
+		ApiSystem::PictureSettings v;
+		v.blackLevel = (int)Math::round(b->getValue());
+		v.contrast   = (int)Math::round(c->getValue());
+		v.saturation = (int)Math::round(t->getValue());
+		v.hue        = (int)Math::round(h->getValue());
+		return v;
+	};
+	auto apply = [read](const float&) { ApiSystem::getInstance()->applyPicture(read()); };
+	for (auto& slider : { blackLevel, contrast, saturation, hue })
+		slider->setOnValueChanged(apply);
+
+	// the getter keeps the sliders alive
+	return [read, blackLevel, contrast, saturation, hue] { return read(); };
+}
+
 void GuiMenu::openDisplaySettings()
 {
 	// Brightness
@@ -520,6 +557,13 @@ void GuiMenu::openDisplaySettings()
 		ApiSystem::getInstance()->setGamma(newVal);
 	});
 	s->addWithLabel(_("GAMMA"), gammaComponent);
+
+	auto picture = addPictureSliders(mWindow, s, ApiSystem::getInstance()->getPicture());
+	auto savePicture = [picture] { ApiSystem::getInstance()->setPicture(picture()); };
+
+	// Saves once on any close, including close-all which skips save()
+	std::shared_ptr<void> pictureGuard(nullptr, [savePicture](void*) { savePicture(); });
+	s->addSaveFunc([pictureGuard] {});
 
 	auto toneComponent = std::make_shared<SliderComponent>(mWindow, 2700.f, 6500.f, 100.f, "K");
 	toneComponent->setReversed(true);
@@ -551,7 +595,10 @@ void GuiMenu::openDisplaySettings()
 		openNightFilterSettings(toneComponent);
 	}, "");
 
-	s->addEntry(_("VIDEO SETTINGS"), true, [this] { openVideoSettings(); }, "");
+	s->addEntry(_("VIDEO SETTINGS"), true, [this, savePicture] {
+		savePicture(); // VIDEO SETTINGS restores the saved values when it closes
+		openVideoSettings();
+	}, "");
 	
 		auto brightnessPopup = std::make_shared<SwitchComponent>(mWindow);
 		brightnessPopup->setState(Settings::getInstance()->getBool("BrightnessPopup"));
@@ -650,13 +697,15 @@ void GuiMenu::openVideoSettings()
 	gammaSlider->setValue(v.gamma);
 	s->addWithLabel(_("GAMMA"), gammaSlider);
 
+	auto picture = addPictureSliders(mWindow, s, v.picture);
+
 	auto toneSlider = std::make_shared<SliderComponent>(mWindow, 2700.f, 6500.f, 100.f, "K");
 	toneSlider->setReversed(true);
 	toneSlider->setRepeat(false);
 	toneSlider->setValue((float)v.tone);
 	s->addWithLabel(_("TEMPERATURE"), toneSlider);
 
-	// any slider change previews all three values (raw pointers: sliders outlive their callbacks)
+	// a change to any of these previews all three (raw pointers: sliders outlive their callbacks)
 	SliderComponent* b = brightnessSlider.get();
 	SliderComponent* g = gammaSlider.get();
 	SliderComponent* t = toneSlider.get();
@@ -670,17 +719,19 @@ void GuiMenu::openVideoSettings()
 	toneSlider->setOnValueChanged(preview);
 
 	api->previewVideoSettings(v.brightness, v.gamma, v.tone);
+	api->applyPicture(v.picture);
 
 	// Restores the system values even if the menu is closed without save() (close-all button)
 	std::shared_ptr<void> previewGuard(nullptr, [](void*) { ApiSystem::getInstance()->endVideoPreview(); });
 
-	s->addSaveFunc([enableSwitch, brightnessSlider, gammaSlider, toneSlider, previewGuard]
+	s->addSaveFunc([enableSwitch, brightnessSlider, gammaSlider, toneSlider, picture, previewGuard]
 	{
 		ApiSystem::VideoSettings nv;
 		nv.enabled    = enableSwitch->getState();
 		nv.brightness = (int)Math::round(brightnessSlider->getValue());
 		nv.gamma      = gammaSlider->getValue();
 		nv.tone       = (int)Math::round(toneSlider->getValue());
+		nv.picture    = picture();
 
 		auto api = ApiSystem::getInstance();
 		api->setVideoSettings(nv);

@@ -4203,3 +4203,19 @@ msgstr "BLUETOOTH-INSTALLATIONEN MISSLYCKADES"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "BLUETOOTH INSTALLERAT"
+
+#:
+msgid "BLACK LEVEL"
+msgstr "SVARTNIVÅ"
+
+#:
+msgid "CONTRAST"
+msgstr "KONTRAST"
+
+#:
+msgid "SATURATION"
+msgstr "MÄTTNAD"
+
+#:
+msgid "HUE"
+msgstr "NYANS"

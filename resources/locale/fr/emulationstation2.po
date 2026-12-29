@@ -2406,3 +2406,19 @@ msgstr "ÉCHEC DE L'INSTALLATION DE BLUETOOTH"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "BLUETOOTH INSTALLÉ"
+
+#:
+msgid "BLACK LEVEL"
+msgstr "NIVEAU DE NOIR"
+
+#:
+msgid "CONTRAST"
+msgstr "CONTRASTE"
+
+#:
+msgid "SATURATION"
+msgstr "SATURATION"
+
+#:
+msgid "HUE"
+msgstr "TEINTE"

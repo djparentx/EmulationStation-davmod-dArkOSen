@@ -2295,3 +2295,19 @@ msgstr "Bluetoothのインストールに失敗しました"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "Bluetoothをインストールしました"
+
+#:
+msgid "BLACK LEVEL"
+msgstr "黒レベル"
+
+#:
+msgid "CONTRAST"
+msgstr "コントラスト"
+
+#:
+msgid "SATURATION"
+msgstr "彩度"
+
+#:
+msgid "HUE"
+msgstr "色相"

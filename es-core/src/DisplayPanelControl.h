@@ -20,7 +20,6 @@ public:
 	static std::shared_ptr<DisplayPanelControl> & getInstance();
 
 	void init();
-	void deinit();
 
 	bool isAvailable();
 
@@ -29,24 +28,9 @@ public:
 	int getBrightnessLevel();
 	void setBrightnessLevel(int brightness_level);
 
-	void setGammaLevel(int gammaLevel);
-	int getGammaLevel();
-	void setContrastLevel(int contrastLevel);
-	int getContrastLevel();
-	void setSaturationLevel(int saturationLevel);
-	int getSaturationLevel();
-	void setHueLevel(int hueLevel);
-	int getHueLevel();
-	void resetDisplayPanelSettings();
-
 	~DisplayPanelControl();
 
 private:
-	int checkValue(int value);
-	std::string getCommnad(const std::string property);
-	std::string setCommnad(const std::string property, int value);
-
-	bool mExistPanelDrmTool;
 	bool mExistBrightnessctl;
 };
 

@@ -3415,3 +3415,19 @@ msgstr "BLUETOOTH-INSTALLATION FEHLGESCHLAGEN"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "BLUETOOTH INSTALLIERT"
+
+#:
+msgid "BLACK LEVEL"
+msgstr "SCHWARZWERT"
+
+#:
+msgid "CONTRAST"
+msgstr "KONTRAST"
+
+#:
+msgid "SATURATION"
+msgstr "SÄTTIGUNG"
+
+#:
+msgid "HUE"
+msgstr "FARBTON"

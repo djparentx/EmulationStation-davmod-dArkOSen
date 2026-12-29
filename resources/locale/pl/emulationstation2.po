@@ -3740,3 +3740,19 @@ msgstr "INSTALACJA BLUETOOTH NIE POWIODŁA SIĘ"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "BLUETOOTH ZAINSTALOWANY"
+
+#:
+msgid "BLACK LEVEL"
+msgstr "POZIOM CZERNI"
+
+#:
+msgid "CONTRAST"
+msgstr "KONTRAST"
+
+#:
+msgid "SATURATION"
+msgstr "NASYCENIE"
+
+#:
+msgid "HUE"
+msgstr "ODCIEŃ"

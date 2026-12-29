@@ -565,7 +565,7 @@ void ApiSystem::setBrighness(int value)
 #endif
 }
 
-// ---- Display LUT: gamma, temperature, night filter ----
+// ---- Display: gamma, temperature, night filter, picture ----
 #define GAMMA_CONF    "/etc/gamma-settings.conf"
 #define NIGHT_PREVIEW "/dev/shm/NIGHT_PREVIEW"
 
@@ -577,10 +577,23 @@ struct GammaConf
 	int   nightStart   = 1260; // 9:00 PM (minutes since midnight)
 	int   nightEnd     = 420;  // 7:00 AM
 	int   nightTone    = 3400;
+	ApiSystem::PictureSettings picture;
 };
 
 static bool validTone(int t)   { return t >= 2700 && t <= 6500; }
 static bool validMinute(int m) { return m >= 0 && m < 1440 && m % 15 == 0; }
+
+// picture keys are shared by GAMMA_CONF and VIDEO_CONF
+static void readPictureKey(ApiSystem::PictureSettings& p, const std::string& key, int value)
+{
+	if (value < 1 || value > 100)
+		return;
+
+	if (key == "BLACK_LEVEL")     p.blackLevel = value;
+	else if (key == "CONTRAST")   p.contrast = value;
+	else if (key == "SATURATION") p.saturation = value;
+	else if (key == "HUE")        p.hue = value;
+}
 
 static GammaConf readGammaConf()
 {
@@ -604,6 +617,7 @@ static GammaConf readGammaConf()
 		else if (key == "NIGHT_START")   { if (validMinute(iv)) c.nightStart = iv; }
 		else if (key == "NIGHT_END")     { if (validMinute(iv)) c.nightEnd = iv; }
 		else if (key == "NIGHT_TONE")    { if (validTone(iv)) c.nightTone = iv; }
+		else                             readPictureKey(c.picture, key, iv);
 	}
 #endif
 	return c;
@@ -612,10 +626,12 @@ static GammaConf readGammaConf()
 static void writeGammaConf(const GammaConf& c)
 {
 #if !WIN32
-	char cmd[256];
+	char cmd[384];
 	snprintf(cmd, sizeof(cmd),
-		"printf 'GAMMA=%.1f\\nTONE=%d\\nNIGHT_ENABLED=%d\\nNIGHT_START=%d\\nNIGHT_END=%d\\nNIGHT_TONE=%d\\n' | sudo tee " GAMMA_CONF " > /dev/null 2>&1",
-		c.gamma, c.tone, c.nightEnabled ? 1 : 0, c.nightStart, c.nightEnd, c.nightTone);
+		"printf 'GAMMA=%.1f\\nTONE=%d\\nNIGHT_ENABLED=%d\\nNIGHT_START=%d\\nNIGHT_END=%d\\nNIGHT_TONE=%d\\n"
+		"BLACK_LEVEL=%d\\nCONTRAST=%d\\nSATURATION=%d\\nHUE=%d\\n' | sudo tee " GAMMA_CONF " > /dev/null 2>&1",
+		c.gamma, c.tone, c.nightEnabled ? 1 : 0, c.nightStart, c.nightEnd, c.nightTone,
+		c.picture.blackLevel, c.picture.contrast, c.picture.saturation, c.picture.hue);
 	runSystemCommand(cmd, "", nullptr);
 #endif
 }
@@ -731,6 +747,30 @@ void ApiSystem::endNightPreview()
 	applyDisplayLut(c.gamma, effectiveTone(c));
 }
 
+ApiSystem::PictureSettings ApiSystem::getPicture()
+{
+	return readGammaConf().picture;
+}
+
+void ApiSystem::setPicture(const PictureSettings& p)
+{
+	GammaConf c = readGammaConf();
+	if (c.picture.blackLevel == p.blackLevel && c.picture.contrast == p.contrast && c.picture.saturation == p.saturation && c.picture.hue == p.hue)
+		return; // nothing changed
+
+	c.picture = p;
+	writeGammaConf(c);
+}
+
+void ApiSystem::applyPicture(const PictureSettings& p)
+{
+#if !WIN32
+	char cmd[96];
+	snprintf(cmd, sizeof(cmd), "/usr/local/bin/gamma -l %d -c %d -a %d -u %d > /dev/null 2>&1", p.blackLevel, p.contrast, p.saturation, p.hue);
+	runSystemCommand(cmd, "", nullptr);
+#endif
+}
+
 // ---- VIDEO SETTINGS: applied by ES game-start/game-end scripts for Kodi and movies ----
 #define VIDEO_CONF    "/home/ark/.config/.videosettings"
 #define VIDEO_PREV    "/home/ark/.config/.videosettings.prev"
@@ -766,6 +806,7 @@ ApiSystem::VideoSettings ApiSystem::getVideoSettings()
 	v.brightness = getBrightnessLevel();
 	v.gamma      = g.gamma;
 	v.tone       = g.tone;
+	v.picture    = g.picture;
 #if !WIN32
 	std::ifstream conf(VIDEO_CONF);
 	std::string line;
@@ -784,6 +825,7 @@ ApiSystem::VideoSettings ApiSystem::getVideoSettings()
 		else if (key == "BRIGHTNESS") { if (iv >= 1 && iv <= 100) v.brightness = iv; }
 		else if (key == "GAMMA")      { if (fv >= 0.4f && fv <= 1.8f) v.gamma = fv; }
 		else if (key == "TONE")       { if (validTone(iv)) v.tone = iv; }
+		else                          readPictureKey(v.picture, key, iv);
 	}
 #endif
 	return v;
@@ -796,7 +838,11 @@ void ApiSystem::setVideoSettings(const VideoSettings& v)
 	conf << "ENABLED=" << (v.enabled ? 1 : 0) << "\n"
 	     << "BRIGHTNESS=" << v.brightness << "\n"
 	     << "GAMMA=" << std::fixed << std::setprecision(1) << v.gamma << "\n"
-	     << "TONE=" << v.tone << "\n";
+	     << "TONE=" << v.tone << "\n"
+	     << "BLACK_LEVEL=" << v.picture.blackLevel << "\n"
+	     << "CONTRAST=" << v.picture.contrast << "\n"
+	     << "SATURATION=" << v.picture.saturation << "\n"
+	     << "HUE=" << v.picture.hue << "\n";
 #endif
 }
 
@@ -831,6 +877,7 @@ void ApiSystem::endVideoPreview()
 #endif
 	GammaConf c = readGammaConf();
 	applyDisplayLut(c.gamma, effectiveTone(c));
+	applyPicture(c.picture);
 }
 
 void ApiSystem::recoverVideoSettings()

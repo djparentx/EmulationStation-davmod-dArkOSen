@@ -4663,3 +4663,19 @@ msgstr "НЕ ВДАЛОСЯ ВСТАНОВИТИ BLUETOOTH"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "BLUETOOTH ВСТАНОВЛЕНО"
+
+#:
+msgid "BLACK LEVEL"
+msgstr "РІВЕНЬ ЧОРНОГО"
+
+#:
+msgid "CONTRAST"
+msgstr "КОНТРАСТНІСТЬ"
+
+#:
+msgid "SATURATION"
+msgstr "НАСИЧЕНІСТЬ"
+
+#:
+msgid "HUE"
+msgstr "ВІДТІНОК"

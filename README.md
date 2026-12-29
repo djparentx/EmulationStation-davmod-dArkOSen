@@ -59,6 +59,7 @@ Built automatically via GitHub Actions using the official Mali RK3326 libraries.
 ### 🖥️ Display Settings
 - **Gamma slider** — adjust screen gamma (0.4 → 1.8) in real time, in **START > DISPLAY SETTINGS**.
 - **Temperature slider** — adjust screen temperature globally, affects all apps and emnulators
+- **Black Level, Contrast, Saturation and Hue sliders** — adjust the picture live, affects all apps and emulators
 - **Night Filter** — a second screen temperature setting that runs on a schedule
 - Mipmap rendering fix for crisp status bar icons at any size.
 

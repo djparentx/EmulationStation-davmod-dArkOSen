@@ -4450,3 +4450,19 @@ msgstr "藍牙安裝失敗"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "藍牙已安裝"
+
+#:
+msgid "BLACK LEVEL"
+msgstr "黑階"
+
+#:
+msgid "CONTRAST"
+msgstr "對比度"
+
+#:
+msgid "SATURATION"
+msgstr "飽和度"
+
+#:
+msgid "HUE"
+msgstr "色調"
