@@ -2776,3 +2776,11 @@ msgstr "ĐỘ BÃO HÒA"
 #:
 msgid "HUE"
 msgstr "SẮC ĐỘ"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "CÀI ĐẶT VIDEO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "BẬT CÀI ĐẶT VIDEO"

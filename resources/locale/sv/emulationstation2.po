@@ -4219,3 +4219,11 @@ msgstr "MÄTTNAD"
 #:
 msgid "HUE"
 msgstr "NYANS"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "VIDEOINSTÄLLNINGAR"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "AKTIVERA VIDEOINSTÄLLNINGAR"

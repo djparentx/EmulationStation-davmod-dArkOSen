@@ -2451,3 +2451,11 @@ msgstr "SATURAÇÃO"
 #:
 msgid "HUE"
 msgstr "MATIZ"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "DEFINIÇÕES DE VÍDEO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ATIVAR DEFINIÇÕES DE VÍDEO"

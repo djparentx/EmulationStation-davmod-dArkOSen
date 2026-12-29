@@ -2311,3 +2311,11 @@ msgstr "彩度"
 #:
 msgid "HUE"
 msgstr "色相"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "動画設定"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "動画設定を有効にする"

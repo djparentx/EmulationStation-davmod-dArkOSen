@@ -37,7 +37,7 @@ MenuComponent::MenuComponent(Window* window,
 		mTitle->setRenderBackground(true);
 	}
 
-	mHeaderGrid = std::make_shared<ComponentGrid>(mWindow, Vector2i(1, 3)); // title, subtitle, strip
+	mHeaderGrid = std::make_shared<ComponentGrid>(mWindow, Vector2i(1, 2)); // title, subtitle or strip
 	mHeaderGrid->setEntry(mTitle, Vector2i(0, 0), false, true);
 
 	setTitle(title, theme->Title.font); //  titleFont
@@ -235,13 +235,11 @@ void MenuComponent::setHeaderStrip(const std::shared_ptr<GuiComponent>& strip)
 {
 	mHeaderStrip = strip;
 	mHeaderStripHeight = strip->getSize().y();
-	mHeaderGrid->setEntry(mHeaderStrip, Vector2i(0, 2), false, true);
+	mHeaderGrid->setEntry(mHeaderStrip, Vector2i(0, 1), false, true);
 
 	updateSize();
 
-	const float stripPerc = mHeaderStripHeight / TITLE_HEIGHT;
-	mHeaderGrid->setRowHeightPerc(0, 1 - stripPerc);
-	mHeaderGrid->setRowHeightPerc(2, stripPerc);
+	mHeaderGrid->setRowHeightPerc(0, 1 - mHeaderStripHeight / TITLE_HEIGHT);
 }
 
 float MenuComponent::getButtonGridHeight() const

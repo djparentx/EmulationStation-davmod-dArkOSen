@@ -4468,3 +4468,11 @@ msgstr "НАСЫЩЕННОСТЬ"
 #:
 msgid "HUE"
 msgstr "ОТТЕНОК"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "НАСТРОЙКИ ВИДЕО"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ВКЛЮЧИТЬ НАСТРОЙКИ ВИДЕО"

@@ -2566,3 +2566,11 @@ msgstr "채도"
 #:
 msgid "HUE"
 msgstr "색조"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "비디오 설정"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "비디오 설정 사용"

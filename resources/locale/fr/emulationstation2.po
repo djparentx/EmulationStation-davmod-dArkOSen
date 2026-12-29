@@ -2422,3 +2422,11 @@ msgstr "SATURATION"
 #:
 msgid "HUE"
 msgstr "TEINTE"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "PARAMÈTRES VIDÉO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ACTIVER LES PARAMÈTRES VIDÉO"

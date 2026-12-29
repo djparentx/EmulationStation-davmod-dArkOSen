@@ -3663,3 +3663,11 @@ msgstr "SATURAZIONE"
 #:
 msgid "HUE"
 msgstr "TONALITÀ"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "IMPOSTAZIONI VIDEO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ATTIVA IMPOSTAZIONI VIDEO"

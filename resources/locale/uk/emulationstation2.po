@@ -4541,3 +4541,11 @@ msgstr "НАСИЧЕНІСТЬ"
 #:
 msgid "HUE"
 msgstr "ВІДТІНОК"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "НАЛАШТУВАННЯ ВІДЕО"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "УВІМКНУТИ НАЛАШТУВАННЯ ВІДЕО"

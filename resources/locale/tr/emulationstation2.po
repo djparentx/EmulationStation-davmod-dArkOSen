@@ -5293,3 +5293,11 @@ msgstr "DOYGUNLUK"
 #:
 msgid "HUE"
 msgstr "RENK TONU"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "VİDEO AYARLARI"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "VİDEO AYARLARINI ETKİNLEŞTİR"

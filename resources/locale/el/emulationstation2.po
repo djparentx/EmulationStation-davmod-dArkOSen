@@ -3250,3 +3250,11 @@ msgstr "ΚΟΡΕΣΜΟΣ"
 #:
 msgid "HUE"
 msgstr "ΑΠΟΧΡΩΣΗ"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "ΡΥΘΜΙΣΕΙΣ ΒΙΝΤΕΟ"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ΕΝΕΡΓΟΠΟΙΗΣΗ ΡΥΘΜΙΣΕΩΝ ΒΙΝΤΕΟ"

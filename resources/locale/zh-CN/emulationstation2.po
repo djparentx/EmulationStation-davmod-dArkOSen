@@ -4462,3 +4462,11 @@ msgstr "饱和度"
 #:
 msgid "HUE"
 msgstr "色调"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "视频设置"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "启用视频设置"

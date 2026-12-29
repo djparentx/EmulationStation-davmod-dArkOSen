@@ -3567,3 +3567,11 @@ msgstr "SATURACIÓN"
 #:
 msgid "HUE"
 msgstr "TONO"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "AJUSTES DE VÍDEO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ACTIVAR AJUSTES DE VÍDEO"
