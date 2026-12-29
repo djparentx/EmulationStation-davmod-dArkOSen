@@ -7,7 +7,7 @@
 #define BUTTON_GRID_VERT_PADDING  (Renderer::getScreenHeight()*0.0296296) //32
 #define BUTTON_GRID_HORIZ_PADDING (Renderer::getScreenWidth()*0.0052083333) //10
 
-#define TITLE_HEIGHT (mTitle->getFont()->getLetterHeight() + (mSubtitle ? TITLE_WITHSUB_VERT_PADDING : TITLE_VERT_PADDING) + (mSubtitle ? mSubtitle->getSize().y() + SUBTITLE_VERT_PADDING : 0))
+#define TITLE_HEIGHT (mTitle->getFont()->getLetterHeight() + (mSubtitle ? TITLE_WITHSUB_VERT_PADDING : TITLE_VERT_PADDING) + (mSubtitle ? mSubtitle->getSize().y() + SUBTITLE_VERT_PADDING : 0) + mHeaderStripHeight)
 
 MenuComponent::MenuComponent(Window* window, 
 	const std::string title, const std::shared_ptr<Font>& titleFont,
@@ -37,7 +37,7 @@ MenuComponent::MenuComponent(Window* window,
 		mTitle->setRenderBackground(true);
 	}
 
-	mHeaderGrid = std::make_shared<ComponentGrid>(mWindow, Vector2i(1, 2));
+	mHeaderGrid = std::make_shared<ComponentGrid>(mWindow, Vector2i(1, 3)); // title, subtitle, strip
 	mHeaderGrid->setEntry(mTitle, Vector2i(0, 0), false, true);
 
 	setTitle(title, theme->Title.font); //  titleFont
@@ -229,6 +229,19 @@ void MenuComponent::setSubTitle(const std::string text)
 	const float subtitleHeight = mSubtitle->getSize().y() + SUBTITLE_VERT_PADDING;
 
 	mHeaderGrid->setRowHeightPerc(0, titleHeight / TITLE_HEIGHT);
+}
+
+void MenuComponent::setHeaderStrip(const std::shared_ptr<GuiComponent>& strip)
+{
+	mHeaderStrip = strip;
+	mHeaderStripHeight = strip->getSize().y();
+	mHeaderGrid->setEntry(mHeaderStrip, Vector2i(0, 2), false, true);
+
+	updateSize();
+
+	const float stripPerc = mHeaderStripHeight / TITLE_HEIGHT;
+	mHeaderGrid->setRowHeightPerc(0, 1 - stripPerc);
+	mHeaderGrid->setRowHeightPerc(2, stripPerc);
 }
 
 float MenuComponent::getButtonGridHeight() const

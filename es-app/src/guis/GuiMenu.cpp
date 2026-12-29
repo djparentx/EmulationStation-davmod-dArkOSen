@@ -6,6 +6,7 @@
 #include <sys/stat.h>
 #include <dirent.h>
 #include "guis/GuiTools.h"
+#include "components/ColorPaletteComponent.h"
 #include "components/OptionListComponent.h"
 #include "components/SliderComponent.h"
 #include "components/SwitchComponent.h"
@@ -494,6 +495,10 @@ static std::string getCurrentWifiSSID()
     return "";
 }
 
+// BLACK LEVEL and CONTRAST use the middle half of the hardware range: menu 0-100 = 25-75
+static int pictureToMenu(int value)  { return (value - 25) * 2; }
+static int menuToPicture(float menu) { return 25 + (int)Math::round(menu) / 2; }
+
 // Adds the picture sliders (applied live) and returns a getter for their current values
 static std::function<ApiSystem::PictureSettings()> addPictureSliders(Window* window, GuiSettings* s, const ApiSystem::PictureSettings& p)
 {
@@ -504,8 +509,8 @@ static std::function<ApiSystem::PictureSettings()> addPictureSliders(Window* win
 		s->addWithLabel(label, slider);
 		return slider;
 	};
-	auto blackLevel = addSlider(_("BLACK LEVEL"), 1.f, 100.f, 1.f, p.blackLevel);
-	auto contrast   = addSlider(_("CONTRAST"), 20.f, 100.f, 1.f, p.contrast);
+	auto blackLevel = addSlider(_("BLACK LEVEL"), 0.f, 100.f, 2.f, pictureToMenu(p.blackLevel));
+	auto contrast   = addSlider(_("CONTRAST"), 0.f, 100.f, 2.f, pictureToMenu(p.contrast));
 	auto saturation = addSlider(_("SATURATION"), 1.f, 100.f, 1.f, p.saturation);
 	auto hue        = addSlider(_("HUE"), 5.f, 95.f, 5.f, p.hue);
 
@@ -517,8 +522,8 @@ static std::function<ApiSystem::PictureSettings()> addPictureSliders(Window* win
 	auto read = [b, c, t, h]
 	{
 		ApiSystem::PictureSettings v;
-		v.blackLevel = (int)Math::round(b->getValue());
-		v.contrast   = (int)Math::round(c->getValue());
+		v.blackLevel = menuToPicture(b->getValue());
+		v.contrast   = menuToPicture(c->getValue());
 		v.saturation = (int)Math::round(t->getValue());
 		v.hue        = (int)Math::round(h->getValue());
 		return v;
@@ -535,6 +540,7 @@ void GuiMenu::openDisplaySettings()
 {
 	// Brightness
 	auto s = new GuiSettings(mWindow, _("DISPLAY"));
+	s->getMenu().setHeaderStrip(std::make_shared<ColorPaletteComponent>(mWindow));
 
     int brighness;
     ApiSystem::getInstance()->getBrighness(brighness);
@@ -680,6 +686,7 @@ void GuiMenu::openVideoSettings()
 {
 	auto api = ApiSystem::getInstance();
 	auto s = new GuiSettings(mWindow, _("VIDEO SETTINGS"));
+	s->getMenu().setHeaderStrip(std::make_shared<ColorPaletteComponent>(mWindow));
 	ApiSystem::VideoSettings v = api->getVideoSettings();
 
 	// --- ENABLE VIDEO SETTINGS ---

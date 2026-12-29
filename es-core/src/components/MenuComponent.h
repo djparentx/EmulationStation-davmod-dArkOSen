@@ -40,6 +40,7 @@ public:
 
 	void setTitle(const std::string title, const std::shared_ptr<Font>& font = nullptr);
 	void setSubTitle(const std::string text);
+	void setHeaderStrip(const std::shared_ptr<GuiComponent>& strip); // fixed between title and list, not for menus with a subtitle
 
 	inline void setCursorToList() { mGrid.setCursorTo(mList); }
 	inline void setCursorToButtons() { assert(mButtonGrid); mGrid.setCursorTo(mButtonGrid); }
@@ -67,6 +68,8 @@ private:
 	std::shared_ptr<ComponentGrid> mHeaderGrid;
 	std::shared_ptr<TextComponent> mTitle;
 	std::shared_ptr<TextComponent> mSubtitle;
+	std::shared_ptr<GuiComponent> mHeaderStrip;
+	float mHeaderStripHeight = 0;
 	std::shared_ptr<ComponentList> mList;
 	std::shared_ptr<ComponentGrid> mButtonGrid;
 	std::vector< std::shared_ptr<ButtonComponent> > mButtons;
