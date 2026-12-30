@@ -5277,3 +5277,27 @@ msgstr "BLUETOOTH KURULUMU BAŞARISIZ"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "BLUETOOTH KURULDU"
+
+#:
+msgid "BLACK LEVEL"
+msgstr "SİYAH SEVİYESİ"
+
+#:
+msgid "CONTRAST"
+msgstr "KONTRAST"
+
+#:
+msgid "SATURATION"
+msgstr "DOYGUNLUK"
+
+#:
+msgid "HUE"
+msgstr "RENK TONU"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "VİDEO AYARLARI"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "VİDEO AYARLARINI ETKİNLEŞTİR"

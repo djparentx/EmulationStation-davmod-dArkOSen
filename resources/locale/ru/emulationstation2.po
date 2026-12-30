@@ -4452,3 +4452,27 @@ msgstr "НЕ УДАЛОСЬ УСТАНОВИТЬ BLUETOOTH"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "BLUETOOTH УСТАНОВЛЕН"
+
+#:
+msgid "BLACK LEVEL"
+msgstr "УРОВЕНЬ ЧЁРНОГО"
+
+#:
+msgid "CONTRAST"
+msgstr "КОНТРАСТНОСТЬ"
+
+#:
+msgid "SATURATION"
+msgstr "НАСЫЩЕННОСТЬ"
+
+#:
+msgid "HUE"
+msgstr "ОТТЕНОК"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "НАСТРОЙКИ ВИДЕО"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ВКЛЮЧИТЬ НАСТРОЙКИ ВИДЕО"

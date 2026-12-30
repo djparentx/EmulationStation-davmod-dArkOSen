@@ -14,21 +14,13 @@ const char* BACKLIGHT_BRIGHTNESS_MAX_NAME = "/sys/class/backlight/backlight/max_
 const char* ACTUAL_BRIGHTNESS_MAX_NAME = "/sys/devices/platform/backlight/backlight/backlight/actual_brightness";
 const char* BRIGHTNESSCTL_PATH = "/usr/bin/brightnessctl";
 
-const char* PANEL_DRM_TOOL_PATH = "/usr/local/bin/panel_drm_tool";
-
-const char* GET_COMMAND_TEMPLATE_P1 = "sudo /usr/local/bin/panel_drm_tool list | grep -A 9 133 | grep ";
-const char* GET_COMMAND_TEMPLATE_P2 = " | awk -F ' = ' '{print $2}'";
-const char* SET_COMMAND_TEMPLATE = "sudo /usr/local/bin/panel_drm_tool set /dev/dri/card0 133 ";
-
 std::weak_ptr<DisplayPanelControl> DisplayPanelControl::sInstance;
 
 
 DisplayPanelControl::DisplayPanelControl()
 {
-	mExistPanelDrmTool = false;
 	init();
 	LOG(LogInfo) << "DisplayPanelControl::DisplayPanelControl() - Initialized, command '" << BRIGHTNESSCTL_PATH << "' exist: " << Utils::String::boolToString(mExistBrightnessctl);
-	LOG(LogInfo) << "DisplayPanelControl::DisplayPanelControl() - Initialized, command '" << PANEL_DRM_TOOL_PATH << "' exist: " << Utils::String::boolToString(mExistPanelDrmTool);
 }
 
 DisplayPanelControl::~DisplayPanelControl()
@@ -36,7 +28,6 @@ DisplayPanelControl::~DisplayPanelControl()
 	//set original volume levels for system
 	//setVolume(originalVolume);
 
-	deinit();
 	LOG(LogInfo) << "DisplayPanelControl::DisplayPanelControl() - Deinitialized";
 }
 
@@ -55,24 +46,6 @@ void DisplayPanelControl::init()
 {
 	//initialize audio mixer interface
 	mExistBrightnessctl = Utils::FileSystem::exists(BRIGHTNESSCTL_PATH);
-	mExistPanelDrmTool = Utils::FileSystem::exists(PANEL_DRM_TOOL_PATH);
-}
-
-void DisplayPanelControl::deinit()
-{
-	mExistPanelDrmTool = false;
-}
-
-int DisplayPanelControl::checkValue(int value)
-{
-	int checked_value = 50;
-	if (value < 1)
-		return 1;
-
-	if (value > 100)
-		return 100;
-	
-	return value;
 }
 
 int DisplayPanelControl::getBrightness()
@@ -182,91 +155,6 @@ void DisplayPanelControl::setBrightnessLevel(int brightness_level)
 
 		close(fd);
 	}
-}
-
-std::string DisplayPanelControl::getCommnad(const std::string property)
-{
-	return std::string(GET_COMMAND_TEMPLATE_P1).append(property).append(GET_COMMAND_TEMPLATE_P2);
-}
-
-std::string DisplayPanelControl::setCommnad(const std::string property, int value)
-{
-	return std::string(SET_COMMAND_TEMPLATE).append(property).append(" ").append(std::to_string(value));
-}
-
-void DisplayPanelControl::setGammaLevel(int gammaLevel)
-{
-	if (!mExistPanelDrmTool)
-		return;
-
-	executeSystemScript(setCommnad("brightness", checkValue(gammaLevel)));
-}
-
-int DisplayPanelControl::getGammaLevel()
-{
-	if (!mExistPanelDrmTool)
-		return 50;
-
-	return checkValue(std::atoi( getShOutput(getCommnad("brightness")).c_str() ));
-}
-
-void DisplayPanelControl::setContrastLevel(int contrastLevel)
-{
-	if (!mExistPanelDrmTool)
-		return;
-
-	executeSystemScript(setCommnad("contrast", checkValue(contrastLevel)));
-}
-
-int DisplayPanelControl::getContrastLevel()
-{
-	if (!mExistPanelDrmTool)
-		return 50;
-
-	return checkValue(std::atoi( getShOutput(getCommnad("contrast")).c_str() ));
-}
-
-void DisplayPanelControl::setSaturationLevel(int saturationLevel)
-{
-	if (!mExistPanelDrmTool)
-		return;
-
-	executeSystemScript(setCommnad("saturation", checkValue(saturationLevel)));
-}
-
-int DisplayPanelControl::getSaturationLevel()
-{
-	if (!mExistPanelDrmTool)
-		return 50;
-
-	return checkValue(std::atoi( getShOutput(getCommnad("saturation")).c_str() ));
-}
-
-void DisplayPanelControl::setHueLevel(int hueLevel)
-{
-	if (!mExistPanelDrmTool)
-		return;
-
-	executeSystemScript(setCommnad("hue", checkValue(hueLevel)));
-}
-
-int DisplayPanelControl::getHueLevel()
-{
-	if (!mExistPanelDrmTool)
-		return 50;
-
-	return checkValue(std::atoi( getShOutput(getCommnad("hue")).c_str() ));
-}
-
-void DisplayPanelControl::resetDisplayPanelSettings()
-{
-	if (!mExistPanelDrmTool)
-		return;
-	
-	setGammaLevel(50);
-	setContrastLevel(50);
-	setSaturationLevel(50);
-	setHueLevel(50);
 }
 
 bool DisplayPanelControl::isAvailable()

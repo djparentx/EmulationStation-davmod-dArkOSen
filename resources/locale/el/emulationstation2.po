@@ -3234,3 +3234,27 @@ msgstr "Η ΕΓΚΑΤΑΣΤΑΣΗ BLUETOOTH ΑΠΕΤΥΧΕ"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "ΤΟ BLUETOOTH ΕΓΚΑΤΑΣΤΑΘΗΚΕ"
+
+#:
+msgid "BLACK LEVEL"
+msgstr "ΕΠΙΠΕΔΟ ΜΑΥΡΟΥ"
+
+#:
+msgid "CONTRAST"
+msgstr "ΑΝΤΙΘΕΣΗ"
+
+#:
+msgid "SATURATION"
+msgstr "ΚΟΡΕΣΜΟΣ"
+
+#:
+msgid "HUE"
+msgstr "ΑΠΟΧΡΩΣΗ"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "ΡΥΘΜΙΣΕΙΣ ΒΙΝΤΕΟ"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ΕΝΕΡΓΟΠΟΙΗΣΗ ΡΥΘΜΙΣΕΩΝ ΒΙΝΤΕΟ"

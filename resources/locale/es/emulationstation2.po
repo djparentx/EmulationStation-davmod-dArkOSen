@@ -3551,3 +3551,27 @@ msgstr "ERROR AL INSTALAR BLUETOOTH"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "BLUETOOTH INSTALADO"
+
+#:
+msgid "BLACK LEVEL"
+msgstr "NIVEL DE NEGRO"
+
+#:
+msgid "CONTRAST"
+msgstr "CONTRASTE"
+
+#:
+msgid "SATURATION"
+msgstr "SATURACIÓN"
+
+#:
+msgid "HUE"
+msgstr "TONO"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "AJUSTES DE VÍDEO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "ACTIVAR AJUSTES DE VÍDEO"

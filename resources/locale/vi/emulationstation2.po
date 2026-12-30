@@ -2760,3 +2760,27 @@ msgstr "CÀI ĐẶT BLUETOOTH THẤT BẠI"
 #:
 msgid "BLUETOOTH INSTALLED"
 msgstr "ĐÃ CÀI ĐẶT BLUETOOTH"
+
+#:
+msgid "BLACK LEVEL"
+msgstr "MỨC ĐEN"
+
+#:
+msgid "CONTRAST"
+msgstr "ĐỘ TƯƠNG PHẢN"
+
+#:
+msgid "SATURATION"
+msgstr "ĐỘ BÃO HÒA"
+
+#:
+msgid "HUE"
+msgstr "SẮC ĐỘ"
+
+#:
+msgid "VIDEO SETTINGS"
+msgstr "CÀI ĐẶT VIDEO"
+
+#:
+msgid "ENABLE VIDEO SETTINGS"
+msgstr "BẬT CÀI ĐẶT VIDEO"
