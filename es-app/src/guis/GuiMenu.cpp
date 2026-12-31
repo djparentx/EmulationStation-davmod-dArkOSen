@@ -856,7 +856,7 @@ void GuiMenu::openManualDateTimeSettings(std::function<void()> onApplied)
 
 		char cmd[160];
 		snprintf(cmd, sizeof(cmd),
-			"sudo timedatectl set-ntp 0 2>/dev/null && sudo date -s \"%04d-%02d-%02d %02d:%02d:00\" 2>/dev/null",
+			"sudo timedatectl set-ntp 0 2>/dev/null && sudo timedatectl set-time \"%04d-%02d-%02d %02d:%02d:00\" 2>/dev/null",
 			year, month, day, hour24, min60);
 		executeCommand(cmd);
 
