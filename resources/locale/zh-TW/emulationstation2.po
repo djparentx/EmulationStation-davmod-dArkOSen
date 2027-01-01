@@ -4474,3 +4474,19 @@ msgstr "影片設定"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "啟用影片設定"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "音訊等級"
+
+#:
+msgid "BASS"
+msgstr "低音"
+
+#:
+msgid "MID"
+msgstr "中音"
+
+#:
+msgid "TREBLE"
+msgstr "高音"

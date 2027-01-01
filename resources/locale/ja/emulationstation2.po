@@ -2319,3 +2319,19 @@ msgstr "動画設定"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "動画設定を有効にする"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "オーディオレベル"
+
+#:
+msgid "BASS"
+msgstr "低音"
+
+#:
+msgid "MID"
+msgstr "中音"
+
+#:
+msgid "TREBLE"
+msgstr "高音"

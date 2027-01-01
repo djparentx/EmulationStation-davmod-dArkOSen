@@ -3671,3 +3671,19 @@ msgstr "IMPOSTAZIONI VIDEO"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "ATTIVA IMPOSTAZIONI VIDEO"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "LIVELLI AUDIO"
+
+#:
+msgid "BASS"
+msgstr "BASSI"
+
+#:
+msgid "MID"
+msgstr "MEDI"
+
+#:
+msgid "TREBLE"
+msgstr "ALTI"

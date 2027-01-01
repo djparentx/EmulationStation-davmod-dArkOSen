@@ -3575,3 +3575,19 @@ msgstr "AJUSTES DE VÍDEO"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "ACTIVAR AJUSTES DE VÍDEO"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "NIVELES DE AUDIO"
+
+#:
+msgid "BASS"
+msgstr "GRAVES"
+
+#:
+msgid "MID"
+msgstr "MEDIOS"
+
+#:
+msgid "TREBLE"
+msgstr "AGUDOS"

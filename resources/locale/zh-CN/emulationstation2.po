@@ -4470,3 +4470,19 @@ msgstr "视频设置"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "启用视频设置"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "音频电平"
+
+#:
+msgid "BASS"
+msgstr "低音"
+
+#:
+msgid "MID"
+msgstr "中音"
+
+#:
+msgid "TREBLE"
+msgstr "高音"
