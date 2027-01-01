@@ -2574,3 +2574,19 @@ msgstr "비디오 설정"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "비디오 설정 사용"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "오디오 레벨"
+
+#:
+msgid "BASS"
+msgstr "저음"
+
+#:
+msgid "MID"
+msgstr "중음"
+
+#:
+msgid "TREBLE"
+msgstr "고음"

@@ -3764,3 +3764,19 @@ msgstr "USTAWIENIA WIDEO"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "WŁĄCZ USTAWIENIA WIDEO"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "POZIOMY DŹWIĘKU"
+
+#:
+msgid "BASS"
+msgstr "TONY NISKIE"
+
+#:
+msgid "MID"
+msgstr "TONY ŚREDNIE"
+
+#:
+msgid "TREBLE"
+msgstr "TONY WYSOKIE"

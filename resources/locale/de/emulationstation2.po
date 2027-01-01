@@ -3439,3 +3439,19 @@ msgstr "VIDEOEINSTELLUNGEN"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "VIDEOEINSTELLUNGEN AKTIVIEREN"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "KLANGREGELUNG"
+
+#:
+msgid "BASS"
+msgstr "BÄSSE"
+
+#:
+msgid "MID"
+msgstr "MITTEN"
+
+#:
+msgid "TREBLE"
+msgstr "HÖHEN"

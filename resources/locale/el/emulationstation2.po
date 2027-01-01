@@ -3258,3 +3258,19 @@ msgstr "ΡΥΘΜΙΣΕΙΣ ΒΙΝΤΕΟ"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "ΕΝΕΡΓΟΠΟΙΗΣΗ ΡΥΘΜΙΣΕΩΝ ΒΙΝΤΕΟ"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "ΕΠΙΠΕΔΑ ΗΧΟΥ"
+
+#:
+msgid "BASS"
+msgstr "ΜΠΑΣΑ"
+
+#:
+msgid "MID"
+msgstr "ΜΕΣΑΙΑ"
+
+#:
+msgid "TREBLE"
+msgstr "ΠΡΙΜΑ"

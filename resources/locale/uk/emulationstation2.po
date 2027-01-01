@@ -4549,3 +4549,19 @@ msgstr "НАЛАШТУВАННЯ ВІДЕО"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "УВІМКНУТИ НАЛАШТУВАННЯ ВІДЕО"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "РІВНІ ЗВУКУ"
+
+#:
+msgid "BASS"
+msgstr "НИЗЬКІ ЧАСТОТИ"
+
+#:
+msgid "MID"
+msgstr "СЕРЕДНІ ЧАСТОТИ"
+
+#:
+msgid "TREBLE"
+msgstr "ВИСОКІ ЧАСТОТИ"

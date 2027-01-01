@@ -4227,3 +4227,19 @@ msgstr "VIDEOINSTÄLLNINGAR"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "AKTIVERA VIDEOINSTÄLLNINGAR"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "LJUDNIVÅER"
+
+#:
+msgid "BASS"
+msgstr "BAS"
+
+#:
+msgid "MID"
+msgstr "MELLANREGISTER"
+
+#:
+msgid "TREBLE"
+msgstr "DISKANT"

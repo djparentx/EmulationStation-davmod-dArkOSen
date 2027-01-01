@@ -2430,3 +2430,19 @@ msgstr "PARAMÈTRES VIDÉO"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "ACTIVER LES PARAMÈTRES VIDÉO"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "NIVEAUX AUDIO"
+
+#:
+msgid "BASS"
+msgstr "GRAVES"
+
+#:
+msgid "MID"
+msgstr "MÉDIUMS"
+
+#:
+msgid "TREBLE"
+msgstr "AIGUS"

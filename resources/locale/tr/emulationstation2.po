@@ -5301,3 +5301,19 @@ msgstr "VİDEO AYARLARI"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "VİDEO AYARLARINI ETKİNLEŞTİR"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "SES DÜZEYLERİ"
+
+#:
+msgid "BASS"
+msgstr "BAS"
+
+#:
+msgid "MID"
+msgstr "ORTA"
+
+#:
+msgid "TREBLE"
+msgstr "TİZ"

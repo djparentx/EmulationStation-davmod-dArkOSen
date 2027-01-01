@@ -2784,3 +2784,19 @@ msgstr "CÀI ĐẶT VIDEO"
 #:
 msgid "ENABLE VIDEO SETTINGS"
 msgstr "BẬT CÀI ĐẶT VIDEO"
+
+#:
+msgid "AUDIO LEVELS"
+msgstr "MỨC ÂM THANH"
+
+#:
+msgid "BASS"
+msgstr "ÂM TRẦM"
+
+#:
+msgid "MID"
+msgstr "ÂM TRUNG"
+
+#:
+msgid "TREBLE"
+msgstr "ÂM BỔNG"
