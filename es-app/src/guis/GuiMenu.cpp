@@ -2373,8 +2373,6 @@ void GuiMenu::openSoundSettings()
 	s->addWithLabel(_("SYSTEM VOLUME"), volume);
 	//s->addSaveFunc([volume] { VolumeControl::getInstance()->setVolume((int)Math::round(volume->getValue())); });
 
-	s->addEntry(_("AUDIO LEVELS"), true, [this] { openAudioLevels(mWindow); });
-
 	if (UIModeController::getInstance()->isUIModeFull())
 	{
 #if defined(__linux__)
@@ -2439,6 +2437,8 @@ void GuiMenu::openSoundSettings()
 					Settings::getInstance()->setBool("VolumePopup", volumePopup->getState());
 			}
 		);
+
+		s->addEntry(_("AUDIO LEVELS"), true, [this] { openAudioLevels(mWindow); });
 
         //Flip volume button function primarily for RGB10X unit
         std::string isitpowkiddy=(getShOutput(R"(if [ -f "/boot/rk3326-rg351mp-linux.dtb" ]; then echo "YES"; else echo "NO"; fi)"));
