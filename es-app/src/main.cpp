@@ -409,27 +409,6 @@ void processAudioTitles(Window* window)
 int main(int argc, char* argv[])
 {
 	
-#if defined(__linux__)
-	// Global audio levels: restart once with the EQ library loaded, so ES and everything it launches uses it
-	const char* preload = getenv("LD_PRELOAD");
-	if (access("/usr/local/lib/aarch64-linux-gnu/libaudiolevels.so", R_OK) == 0 &&
-		(preload == nullptr || strstr(preload, "libaudiolevels.so") == nullptr))
-	{
-		std::string value = "/usr/local/$LIB/libaudiolevels.so";
-		if (preload != nullptr && *preload)
-			value += std::string(":") + preload;
-		setenv("LD_PRELOAD", value.c_str(), 1);
-
-		char self[4096];
-		ssize_t len = readlink("/proc/self/exe", self, sizeof(self) - 1);
-		if (len > 0)
-		{
-			self[len] = '\0';
-			execv(self, argv); // only returns on failure: carry on without the EQ in ES itself
-		}
-	}
-#endif
-
 #if defined(__GLIBC__)
 	// limit per-thread malloc arenas (fragmentation) and keep large buffers
 	// (decoded images) on mmap so freeing them returns memory to the OS
