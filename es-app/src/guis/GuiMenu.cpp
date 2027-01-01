@@ -4834,12 +4834,23 @@ void GuiMenu::openOtherSettings()
 	});
 	s->addWithLabel(_("ROOT FILE ACCESS"), rootFileAccessSwitch);
 
-	// joystick calibration (DavCal)
+	// joystick calibration (JoyCal)
 	s->addEntry(_("CALIBRATE JOYSTICKS"), true, [this] {
 		AudioManager::getInstance()->deinit();
 		VolumeControl::getInstance()->deinit();
 		mWindow->deinit(true);
-		::system("sudo /usr/local/bin/davcal > /dev/null 2>&1");
+		::system("sudo /usr/local/bin/joycal > /dev/null 2>&1");
+		mWindow->init(true);
+		VolumeControl::getInstance()->init();
+		AudioManager::getInstance()->init();
+	});
+
+	// configure gamepad (PadCFG)
+	s->addEntry(_("CONFIGURE GAMEPAD"), true, [this] {
+		AudioManager::getInstance()->deinit();
+		VolumeControl::getInstance()->deinit();
+		mWindow->deinit(true);
+		::system("sudo /usr/local/bin/padcfg > /dev/null 2>&1");
 		mWindow->init(true);
 		VolumeControl::getInstance()->init();
 		AudioManager::getInstance()->init();
