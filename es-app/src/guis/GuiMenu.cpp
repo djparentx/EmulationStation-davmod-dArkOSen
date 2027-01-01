@@ -2317,6 +2317,51 @@ static void setBootVolume(const std::string& percent)
 	executeCommand("sudo systemctl daemon-reload");
 }
 
+static const char* const kAudioLevelsConf = "/home/ark/.config/audiolevels.conf";
+
+// Global bass / mid / treble in dB, read live by /usr/local/lib/<arch>/libaudiolevels.so
+static void openAudioLevels(Window* window)
+{
+	auto levels = std::make_shared<std::map<std::string, int>>();
+	(*levels)["bass"] = (*levels)["mid"] = (*levels)["treble"] = 0;
+
+	std::ifstream in(kAudioLevelsConf);
+	std::string line;
+	while (std::getline(in, line))
+	{
+		size_t eq = line.find('=');
+		if (eq != std::string::npos && levels->count(line.substr(0, eq)))
+			(*levels)[line.substr(0, eq)] = atoi(line.c_str() + eq + 1);
+	}
+
+	auto s = new GuiSettings(window, _("AUDIO LEVELS"));
+
+	auto addLevel = [window, s, levels](const std::string& label, const std::string& key)
+	{
+		auto slider = std::make_shared<SliderComponent>(window, -12.f, 12.f, 1.f, "dB");
+		slider->setValue((float)(*levels)[key]);
+		slider->setOnValueChanged([levels, key](const float& newVal)
+		{
+			(*levels)[key] = (int)Math::round(newVal);
+
+			const std::string tmp = std::string(kAudioLevelsConf) + ".tmp";
+			std::ofstream out(tmp);
+			for (const auto& level : *levels)
+				out << level.first << "=" << level.second << "\n";
+			out.close();
+			if (out)
+				rename(tmp.c_str(), kAudioLevelsConf);
+		});
+		s->addWithLabel(label, slider);
+	};
+
+	addLevel(_("BASS"), "bass");
+	addLevel(_("MID"), "mid");
+	addLevel(_("TREBLE"), "treble");
+
+	window->pushGui(s);
+}
+
 void GuiMenu::openSoundSettings()
 {
 	auto s = new GuiSettings(mWindow, _("SOUND SETTINGS"));
@@ -2382,6 +2427,9 @@ void GuiMenu::openSoundSettings()
 			VolumeControl::getInstance()->init();
 		});
 #endif
+
+		s->addEntry(_("AUDIO LEVELS"), true, [this] { openAudioLevels(mWindow); });
+
 		auto volumePopup = std::make_shared<SwitchComponent>(mWindow);
 		volumePopup->setState(Settings::getInstance()->getBool("VolumePopup"));
 		s->addWithLabel(_("SHOW OVERLAY WHEN VOLUME CHANGES"), volumePopup);

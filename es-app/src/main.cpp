@@ -408,6 +408,7 @@ void processAudioTitles(Window* window)
 
 int main(int argc, char* argv[])
 {
+	
 #if defined(__GLIBC__)
 	// limit per-thread malloc arenas (fragmentation) and keep large buffers
 	// (decoded images) on mmap so freeing them returns memory to the OS
