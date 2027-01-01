@@ -2338,7 +2338,7 @@ static void openAudioLevels(Window* window)
 
 	auto addLevel = [window, s, levels](const std::string& label, const std::string& key)
 	{
-		auto slider = std::make_shared<SliderComponent>(window, -24.f, 12.f, 1.f, "dB");
+		auto slider = std::make_shared<SliderComponent>(window, -12.f, 12.f, 1.f, "dB");
 		slider->setValue((float)(*levels)[key]);
 		slider->setOnValueChanged([levels, key](const float& newVal)
 		{
