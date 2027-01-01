@@ -2427,6 +2427,9 @@ void GuiMenu::openSoundSettings()
 			VolumeControl::getInstance()->init();
 		});
 #endif
+
+		s->addEntry(_("AUDIO LEVELS"), true, [this] { openAudioLevels(mWindow); });
+
 		auto volumePopup = std::make_shared<SwitchComponent>(mWindow);
 		volumePopup->setState(Settings::getInstance()->getBool("VolumePopup"));
 		s->addWithLabel(_("SHOW OVERLAY WHEN VOLUME CHANGES"), volumePopup);
@@ -2437,8 +2440,6 @@ void GuiMenu::openSoundSettings()
 					Settings::getInstance()->setBool("VolumePopup", volumePopup->getState());
 			}
 		);
-
-		s->addEntry(_("AUDIO LEVELS"), true, [this] { openAudioLevels(mWindow); });
 
         //Flip volume button function primarily for RGB10X unit
         std::string isitpowkiddy=(getShOutput(R"(if [ -f "/boot/rk3326-rg351mp-linux.dtb" ]; then echo "YES"; else echo "NO"; fi)"));
