@@ -854,9 +854,9 @@ void GuiMenu::openManualDateTimeSettings(std::function<void()> onApplied)
 		int hour24 = (hour == 24) ? 0 : hour;
 		int min60  = (min == 60) ? 0 : min;
 
-		char cmd[160];
+		char cmd[256];
 		snprintf(cmd, sizeof(cmd),
-			"sudo timedatectl set-ntp 0 2>/dev/null && sudo timedatectl set-time \"%04d-%02d-%02d %02d:%02d:00\" 2>/dev/null",
+			"sudo timedatectl set-ntp 0 2>/dev/null && sudo timedatectl set-time \"%04d-%02d-%02d %02d:%02d:00\" 2>/dev/null && sudo touch -c /var/lib/systemd/timesync/clock 2>/dev/null",
 			year, month, day, hour24, min60);
 		executeCommand(cmd);
 
