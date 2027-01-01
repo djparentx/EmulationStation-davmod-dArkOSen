@@ -412,10 +412,10 @@ int main(int argc, char* argv[])
 #if defined(__linux__)
 	// Global audio levels: restart once with the EQ library loaded, so ES and everything it launches uses it
 	const char* preload = getenv("LD_PRELOAD");
-	if (access("/opt/audiolevels/lib/aarch64-linux-gnu/libaudiolevels.so", R_OK) == 0 &&
+	if (access("/usr/local/lib/aarch64-linux-gnu/libaudiolevels.so", R_OK) == 0 &&
 		(preload == nullptr || strstr(preload, "libaudiolevels.so") == nullptr))
 	{
-		std::string value = "/opt/audiolevels/$LIB/libaudiolevels.so";
+		std::string value = "/usr/local/$LIB/libaudiolevels.so";
 		if (preload != nullptr && *preload)
 			value += std::string(":") + preload;
 		setenv("LD_PRELOAD", value.c_str(), 1);

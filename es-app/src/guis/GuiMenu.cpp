@@ -2319,7 +2319,7 @@ static void setBootVolume(const std::string& percent)
 
 static const char* const kAudioLevelsConf = "/home/ark/.config/audiolevels.conf";
 
-// Global bass / mid / treble in dB, read live by /opt/audiolevels/<arch>/libaudiolevels.so
+// Global bass / mid / treble in dB, read live by /usr/local/lib/<arch>/libaudiolevels.so
 static void openAudioLevels(Window* window)
 {
 	auto levels = std::make_shared<std::map<std::string, int>>();
@@ -2338,7 +2338,7 @@ static void openAudioLevels(Window* window)
 
 	auto addLevel = [window, s, levels](const std::string& label, const std::string& key)
 	{
-		auto slider = std::make_shared<SliderComponent>(window, -12.f, 12.f, 1.f, "dB");
+		auto slider = std::make_shared<SliderComponent>(window, -24.f, 12.f, 1.f, "dB");
 		slider->setValue((float)(*levels)[key]);
 		slider->setOnValueChanged([levels, key](const float& newVal)
 		{
