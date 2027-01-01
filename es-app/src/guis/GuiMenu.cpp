@@ -1816,7 +1816,12 @@ void GuiMenu::connectBluetoothDevice(const std::string& mac)
 	// --- Trust and Pairing ---
 	executeCommandArgv({"sudo", "bluetoothctl", "trust", mac}, false);
 	if (info.find("Paired: yes") == std::string::npos)
-		executeCommandArgv({"sudo", "bluetoothctl", "pair", mac}, false);
+	{
+		// Kernel 5.10 needs a live agent to approve pairing; keep one running only while pairing
+		std::string pairCmd = "{ sleep 2; echo default-agent; sleep 1; sudo bluetoothctl pair " + mac + " >/dev/null 2>&1; echo quit; }"
+			" | sudo bluetoothctl --agent NoInputNoOutput >/dev/null 2>&1"; // mac validated above
+		system(pairCmd.c_str());
+	}
 	std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
 	// --- Connection (3 attempts) ---
@@ -1845,6 +1850,10 @@ void GuiMenu::connectBluetoothDevice(const std::string& mac)
 
 	if (connected && stable)
 	{
+		// BlueZ may only learn the real name after connecting
+		std::string newName = btField(btInfo(mac), "Alias");
+		if (!newName.empty())
+			name = newName;
 		if (mBtStatusText) mBtStatusText->setText(name);
 		mWindow->pushGui(new GuiMsgBox(mWindow, _("CONNECTED TO") + "\n" + name, _("OK")));
 	}
